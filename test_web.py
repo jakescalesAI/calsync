@@ -577,9 +577,12 @@ class WebTests(unittest.TestCase):
         r, js = self.req("GET", "/app.js")
         self.assertEqual((r.status, r.getheader("Content-Type")), (200, "text/javascript"))
         self.assertIn("pointerdown", js)
-        # New and existing events open in a <dialog>; the opening scroll and the earlier/later markers
-        for bit in ("showModal", "a[data-new], .ev a.evl", "' earlier'", "' later'", "&e=", "[?&]at=", "'back'"):
+        # New and existing events open in a <dialog>, and the view opens where the events are
+        for bit in ("showModal", "a[data-new], .ev a.evl", "&e=", "[?&]at=", "'back'", "sc.scrollTop=Math.max(0,y)"):
             self.assertIn(bit, js)
+        for gone in ("' earlier'", "' later'", "class=\"more", "'more '"):          # no earlier/later pills
+            self.assertNotIn(gone, js)
+        self.assertNotIn(".more.up", self.req("GET", "/app.css")[1])
         for link in re.findall(r'href="(/event[^"]*)"', text):      # without JS they're still pages
             self.assertEqual(self.req("GET", link.replace("&amp;", "&"))[0].status, 200, link)
 

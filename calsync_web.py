@@ -122,9 +122,6 @@ button:hover,.button:hover{text-decoration:none}button:active,.button:active{opa
 .pw{position:relative;display:block}.pw input{padding-right:52px}
 .pw button.eye{position:absolute;top:50%;right:4px;width:40px;min-height:0;height:40px;padding:0;margin:0;transform:translateY(-50%);border-radius:8px;background:none;color:var(--dim)}
 .pw button.eye:hover{background:var(--hover);color:var(--text)}.pw button.eye:active{opacity:.6}.pw button.eye svg{width:22px;height:22px;display:block}
-.more{position:sticky;z-index:4;height:0;display:flex;justify-content:center;pointer-events:none}.more.up{top:0}.more.down{bottom:0;margin-top:auto}.more[hidden]{display:none}
-.more button{pointer-events:auto;min-height:0;height:22px;margin:3px 0;padding:0 8px;border-radius:999px;background:var(--text);color:#fff;font-size:11px;font-weight:600;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.more.down button{transform:translateY(calc(-100% - 6px))}
 .tg-day .ev.ghost{z-index:3;border:1.5px dashed var(--blue);background:var(--tint);pointer-events:none}.tg-day.picking{cursor:ns-resize}
 dialog.evdlg{width:min(640px,calc(100vw - 32px));max-height:min(88vh,920px);padding:0;border:0;border-radius:18px;background:var(--bg);color:var(--text);box-shadow:0 24px 64px rgba(0,0,0,.22);overflow:auto}
 dialog.evdlg::backdrop{background:rgba(0,0,0,.28)}.dlgin{position:relative;padding:22px 22px 18px}.evdlg h1{margin:0 40px 14px 0;font-size:22px;text-align:left}.evdlg h1:focus{outline:none}
@@ -219,7 +216,7 @@ textarea{min-height:96px;resize:vertical}.days{display:flex;flex-wrap:wrap;gap:6
 .tg-scroll{max-height:70vh;overflow-y:auto;scrollbar-gutter:stable}.tg-head,.tg-all{overflow-y:hidden;scrollbar-gutter:stable}.tg-body{position:relative}
 .tg-hours{display:grid;grid-auto-rows:48px;font-size:11px;color:var(--faint);text-align:right}.tg-hours span{padding:0 8px;transform:translateY(-7px)}
 .tg-hours.two{grid-template-columns:1fr 1fr}
-.tg-day{position:relative;display:flex;flex-direction:column;height:1152px;border-left:1px solid var(--line);background:repeating-linear-gradient(#fff 0 47px,var(--line) 47px 48px)}
+.tg-day{position:relative;height:1152px;border-left:1px solid var(--line);background:repeating-linear-gradient(#fff 0 47px,var(--line) 47px 48px)}
 .tg-day.today{background:repeating-linear-gradient(#f7fbff 0 47px,var(--line) 47px 48px)}.tg-day.wk{background:repeating-linear-gradient(#fbfbfd 0 47px,var(--line) 47px 48px)}
 .tg-day .ev,.tg-day .evl{position:absolute;left:2px;right:2px;margin:0;white-space:normal;overflow:hidden;z-index:1}
 .ev a,.evl{color:inherit;text-decoration:none}.evl{display:block}.evl:hover{text-decoration:none;filter:brightness(.97)}
@@ -335,22 +332,10 @@ if(sc&&!location.hash){
   else if(first!==null)y=first-24;
   sc.scrollTop=Math.max(0,y);
 }
-// per day: how many events are above or below what's in view, as a marker that scrolls to them
-function marker(d,cls){var m=$('.more.'+cls,d);if(!m){m=document.createElement('div');m.className='more '+cls;m.hidden=true;m.innerHTML='<button type="button"></button>';
-  if(cls==='up')d.insertBefore(m,d.firstChild);else d.appendChild(m);
-  m.firstChild.addEventListener('click',function(){var to=+m.getAttribute('data-to');sc.scrollTo({top:Math.max(0,to-(cls==='up'?24:48)),behavior:'smooth'})})}return m}
-function markers(){if(!sc)return;var top=sc.scrollTop,bot=top+sc.clientHeight;
-  cols().forEach(function(d){var up=0,down=0,upTo=null,downTo=null;
-    evs(d).forEach(function(x){var a=x.offsetTop,b=a+x.offsetHeight;
-      if(b<=top+4){up++;if(upTo===null||a>upTo)upTo=a}else if(a>=bot-4){down++;if(downTo===null||a<downTo)downTo=a}});
-    [['up',up,upTo,'\u2191 '+up+' earlier'],['down',down,downTo,'\u2193 '+down+' later']].forEach(function(s){var m=marker(d,s[0]);m.hidden=!s[1];
-      if(s[1]){m.setAttribute('data-to',s[2]);m.firstChild.textContent=s[3];m.firstChild.setAttribute('aria-label',s[1]+(s[1]===1?' event ':' events ')+(s[0]==='up'?'earlier':'later')+' on '+d.getAttribute('data-date'))}})})}
-var queued=false;function soon(){if(!queued){queued=true;requestAnimationFrame(function(){queued=false;markers()})}}
-if(sc){sc.addEventListener('scroll',soon,{passive:true});window.addEventListener('resize',soon);markers()}
 function post(url,data){var f=new URLSearchParams(data);f.append('csrf',csrf);return fetch(url,{method:'POST',body:f,credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'}})}
 function hm(q){q=Math.max(0,Math.min(95,q));var hh=Math.floor(q/4),mm=(q%4)*15;return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm}
 grid.addEventListener('pointerdown',function(e){
-  var d=e.target.closest('.tg-day');if(!d||e.button!==0||e.target.closest('.ev, .more'))return;
+  var d=e.target.closest('.tg-day');if(!d||e.button!==0||e.target.closest('.ev'))return;
   var at=function(m){return Math.max(0,Math.min(95,Math.floor((m.clientY-d.getBoundingClientRect().top)/slot)))},q0=at(e),q1=q0,moved=false,ghost=null,touch=e.pointerType==='touch';
   if(!touch)e.preventDefault();
   function show(){if(!ghost){ghost=document.createElement('div');d.appendChild(ghost);d.classList.add('picking')}
