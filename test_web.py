@@ -156,6 +156,52 @@ class WebTests(unittest.TestCase):
             calsync_web.CAL_CACHE.clear()
             self.assertIn("no way in", self.req("GET", "/calendar")[1])
 
+    def test_the_calendar_header_is_one_row_with_search_filter_and_add(self):
+        self.start()
+        calsync.update_config(lambda c: c["calendars"].extend([
+            {"name": "work", "label": "Work", "account": "a", "calendar_id": "x"}, {"name": "home", "label": "home", "account": "b", "calendar_id": "y"}]))
+        today = calsync.dt.datetime.now(calsync.local_tz()).date()
+        at = calsync.dt.datetime.combine(today, calsync.dt.time(12), calsync.local_tz()).astimezone(calsync.dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        own = {"uid": "1", "ical": "1", "title": "Dentist", "start": at, "end": at, "all_day": False, "busy": True, "location": "Main St <2>",
+               "description": "Bring the FORM", "private": False, "declined": False, "copy_of": None}
+        secret = dict(own, uid="3", ical="3", title="Therapy", location="Hidden Rd", description="private notes", private=True, copy_of="work|9")
+
+        class Fake:
+            def __init__(self, evs):
+                self.evs = evs
+
+            def list(self, tmin, tmax):
+                return self.evs
+        calsync_web.CAL_CACHE.clear()
+        with mock.patch.object(calsync, "make_adapter", side_effect=lambda c: Fake([own] if c["name"] == "work" else [secret])):
+            text = self.req("GET", "/calendar")[1]
+            bar = text.split('<div class="calbar"')[1].split('+</a></div></div>')[0] + '+</a>'
+            # one row: search, Day/Week/Month, < Today >, Filter, + in that order
+            order = [bar.index(x) for x in ('role="search"', 'aria-label="View"', "data-today", 'class="filter"', 'class="addev"')]
+            self.assertEqual(order, sorted(order))
+            self.assertIn('<a class="addev" href="/event/new?d=', bar)
+            self.assertIn('data-new aria-label="New event" title="New event (N)">+</a>', bar)
+            for gone in ('action="/quick"', "Breakfast with friends", ">Preview</button>", ">New event</a>"):
+                self.assertNotIn(gone, text)
+            fpop = bar.split('<div class="fpop">')[1]
+            for bit in (">Everything</a>", ">Work</a>", "Hide copies", "Hide weekends", "Week numbers", "data-print"):
+                self.assertIn(bit, fpop)
+            self.assertIn("<summary>Filter</summary>", bar)                      # nothing on, so no count
+            self.assertIn('action="/search"', bar)                                # without JS, Enter still searches everything
+            self.assertRegex(text, r'data-find="dentist 12[^"]*pm work main st &lt;2&gt; bring the form"')     # title, time, calendar, place, notes
+            calsync_web.CAL_CACHE.clear()
+            text = self.req("GET", "/calendar?show=home")[1]
+            self.assertIn('<summary>Filter <span class="fcount" aria-hidden="true">1</span><span class="vh">, 1 on</span></summary>', text)
+            find = re.search(r'data-find="([^"]*busy[^"]*)"', text)                 # a private event's copy shows nothing more
+            self.assertTrue(find)
+            self.assertNotIn("hidden rd", find.group(1))
+            self.assertNotIn("private notes", text)
+            calsync.update_config(lambda c: c.setdefault("view", {}).update(hide_weekends=True))
+            self.assertIn('<span class="fcount" aria-hidden="true">2</span>', self.req("GET", "/calendar?show=home")[1])
+        v = calsync_web.asset_version()
+        self.assertIn(f'href="/app.css?v={v}"', text)
+        self.assertEqual(self.req("GET", f"/app.css?v={v}")[1], calsync_web.CSS)
+
     def test_an_unknown_time_zone_is_said_on_settings_and_the_calendar(self):
         self.start()
         self.assertNotIn("time zone", self.req("GET", "/settings")[1].split("<form")[0])
@@ -309,7 +355,7 @@ class WebTests(unittest.TestCase):
         # not no-referrer: that makes browsers send "Origin: null" on the page's own forms (see below)
         self.assertEqual(r.getheader("Referrer-Policy"), "same-origin")
         self.assertEqual(r.getheader("Cache-Control"), "no-store")
-        self.assertEqual(re.findall(r"<script[^>]*>", text), ['<script src="/app.js" defer>'])    # the one same-origin script, for the password eye
+        self.assertEqual(re.findall(r"<script[^>]*>", text), [f'<script src="/app.js?v={calsync_web.asset_version()}" defer>'])    # the one same-origin script, for the password eye
         js = self.req("GET", "/app.js")[1]
         for bit in ("input[type=password][data-reveal]", "'Show '", "'Hide '", "aria-pressed", "b.type='button'"):
             self.assertIn(bit, js)
@@ -572,7 +618,7 @@ class WebTests(unittest.TestCase):
         self.start()
         r, text = self.req("GET", "/calendar")
         self.assertIn("script-src 'self'", r.getheader("Content-Security-Policy"))
-        self.assertEqual(re.findall(r"<script[^>]*>", text), ['<script src="/app.js" defer>'])
+        self.assertEqual(re.findall(r"<script[^>]*>", text), [f'<script src="/app.js?v={calsync_web.asset_version()}" defer>'])
         self.assertNotIn("style=", text)
         r, js = self.req("GET", "/app.js")
         self.assertEqual((r.status, r.getheader("Content-Type")), (200, "text/javascript"))
@@ -582,6 +628,8 @@ class WebTests(unittest.TestCase):
             self.assertIn(bit, js)
         for gone in ("' earlier'", "' later'", "class=\"more", "'more '"):          # no earlier/later pills
             self.assertNotIn(gone, js)
+        for bit in ("details.filter", "data-find", "classList.toggle('dim'", "setTimeout(finding", "'Escape'"):    # live search, the filter menu
+            self.assertIn(bit, js)
         self.assertNotIn(".more.up", self.req("GET", "/app.css")[1])
         for link in re.findall(r'href="(/event[^"]*)"', text):      # without JS they're still pages
             self.assertEqual(self.req("GET", link.replace("&amp;", "&"))[0].status, 200, link)

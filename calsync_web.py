@@ -206,7 +206,15 @@ textarea{min-height:96px;resize:vertical}.days{display:flex;flex-wrap:wrap;gap:6
 .why{padding:0}.why details{border-top:.5px solid var(--line)}.why details:first-child{border-top:0}.why summary{padding:10px 20px;border-radius:0;font-size:15px}.why .soft{font-size:13px}
 .why ul{margin:0;padding:0 20px 12px 20px;list-style:none;font-size:14px}.why li{padding:3px 0}.why li b{font-weight:600}.yes{color:#248a3d}.no{color:var(--dim)}
 .runs{padding:0}.run>summary{padding:12px 20px}.run+.run{border-top:.5px solid var(--line)}.run pre{margin:0 20px 16px}
-.calbar .tools form{display:inline-flex}.tools input[type=search]{width:220px;min-height:36px;padding:6px 14px;border-radius:999px}
+.calbar .tools{position:relative;justify-content:flex-end}.calbar .tools form{display:inline-flex}
+.tools input[type=search]{width:220px;min-height:36px;padding:6px 14px 6px 34px;border-radius:999px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 11px center/16px}
+.filter>summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--panel);color:var(--text);font-size:14px;font-weight:600;list-style:none}
+.filter>summary::-webkit-details-marker{display:none}.filter>summary:hover,.filter[open]>summary{background:var(--hover);box-shadow:inset 0 0 0 1px var(--line)}
+.fcount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--blue);color:#fff;font-size:11px;font-weight:700}
+.fpop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(360px,calc(100vw - 32px));padding:14px;border-radius:14px;background:var(--bg);box-shadow:0 12px 40px rgba(0,0,0,.18),0 0 0 .5px var(--line)}
+.fpop h2{margin:0 0 8px;padding:0;color:var(--dim);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}.fpop .toggles{margin:0}.fpop .legend{margin:0 0 14px}
+.addev{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-size:22px;font-weight:500;line-height:1;text-decoration:none}.addev:hover{text-decoration:none;filter:brightness(1.08)}
+.finding .ev.dim{opacity:.22}.ev.hit{box-shadow:0 0 0 2px var(--blue);z-index:2}
 .toggles{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.toggles button{min-height:30px;padding:4px 12px;font-size:13px;background:var(--panel);color:var(--text);font-weight:500}.toggles button[aria-pressed=true]{background:var(--text);color:#fff}
 .tg{display:grid;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line);background:#fff}
 .tg-head,.tg-all,.tg-body{display:grid;grid-template-columns:var(--gut,56px) repeat(var(--n,7),minmax(0,1fr))}
@@ -230,8 +238,11 @@ textarea{min-height:96px;resize:vertical}.days{display:flex;flex-wrap:wrap;gap:6
 .results{padding:0}.results .row{padding:10px 20px}.results .when{flex:0 0 150px;color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
 .keys{font-size:13px;color:var(--dim)}kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 .5px var(--line),0 1px 0 var(--line);font:600 12px var(--sans);text-align:center}
 @media (max-width:560px){.tg{--gut:38px}.tg.tz2{--gut:84px}.tg-hours span{padding:0 3px;font-size:9px}.tg-day .ev{overflow-wrap:normal;word-break:keep-all;hyphens:none}.tg-head .zones{font-size:0}.tg.d7 .ev .t,.tg.d5 .ev .t{display:none}.tg-day .ev{padding:2px 3px;font-size:10px;border-left-width:2px}}
-@media (max-width:760px){.tg.d7{--n:7}.tg-head>div{padding:6px 0;font-size:11px}.tg-day .ev{font-size:10px;padding:2px 3px}.tools input[type=search]{width:100%}}
-@media print{header,.tools,.toggles,.quick,.legend,.calnote,.toast,.flash,.noprint{display:none!important}main,main.wide{max-width:none;padding:0}.tg-scroll{max-height:none;overflow:visible}body{font-size:12px}.grid,.tg{box-shadow:none;border:1px solid #ccc}}
+@media (max-width:760px){.tg.d7{--n:7}.tg-head>div{padding:6px 0;font-size:11px}.tg-day .ev{font-size:10px;padding:2px 3px}.calbar{align-items:flex-start}}
+@media (max-width:560px){.calbar .tools{flex:1 1 100%;justify-content:flex-start;gap:8px}.tools input[type=search]{width:min(220px,58vw)}
+.tools input[type=search]:not(:focus):placeholder-shown{width:36px;padding:0;color:transparent;background-position:center;cursor:pointer}.tools input[type=search]::-webkit-search-cancel-button{display:none}
+.tools input[type=search]:not(:focus):placeholder-shown::placeholder{color:transparent}.calbar nav.seg{flex:none}.calbar .seg a{flex:none;padding:6px 10px}.step a{min-width:34px;padding:0 10px}.filter>summary{padding:0 12px}}
+@media print{header,.tools,.toggles,.quick,.fpop,.legend,.calnote,.toast,.flash,.noprint{display:none!important}main,main.wide{max-width:none;padding:0}.tg-scroll{max-height:none;overflow:visible}body{font-size:12px}.grid,.tg{box-shadow:none;border:1px solid #ccc}}
 """
 CSS += "".join(f".s{i}{{top:{i * SLOT}px}}" for i in range(96))
 CSS += "".join(f".l{i}{{height:{i * SLOT - 2}px}}" for i in range(1, 97))
@@ -294,8 +305,28 @@ document.addEventListener('click',function(e){
   var a=e.target.closest('a[data-new], .ev a.evl');if(!a||!cal)return;
   e.preventDefault();dialogFor(a.getAttribute('href'));
 });
+// Filter: a <details> menu; a click outside or Esc closes it
+var fl=$('details.filter');
+if(fl)document.addEventListener('click',function(e){if(fl.open&&!fl.contains(e.target))fl.open=false});
+// Search: as you type, light up the events in view that match and dim the rest; Enter opens the full results page
+var sbox=cal&&$('#search'),found=$('#found'),stimer=0;
+function finding(){
+  var words=sbox.value.trim().toLowerCase().split(/\s+/).filter(Boolean),hits=[];
+  $$('.ev[data-find]').forEach(function(x){var f=x.getAttribute('data-find'),ok=words.length&&words.every(function(w){return f.indexOf(w)>=0});
+    x.classList.toggle('hit',!!ok);x.classList.toggle('dim',!!words.length&&!ok);if(ok)hits.push(x)});
+  body.classList.toggle('finding',!!words.length);
+  if(found)found.textContent=words.length?(hits.length?hits.length+(hits.length===1?' event matches':' events match')+' in this view. Enter searches everything.':'Nothing in this view matches. Enter searches everything.'):'';
+  var sc=$('.tg-scroll'),first=hits.filter(function(x){return sc&&sc.contains(x)}).sort(function(a,b){return a.offsetTop-b.offsetTop})[0];
+  if(first&&(first.offsetTop+first.offsetHeight<sc.scrollTop||first.offsetTop>sc.scrollTop+sc.clientHeight))sc.scrollTop=Math.max(0,first.offsetTop-48);
+}
+if(sbox){
+  sbox.addEventListener('input',function(){clearTimeout(stimer);stimer=setTimeout(finding,150)});
+  sbox.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();clearTimeout(stimer);sbox.value='';finding();sbox.blur()}});
+  if(sbox.value)finding();
+}
 document.addEventListener('keydown',function(e){
   if(dlg&&dlg.open)return;           // the dialog has the keys: Esc closes it, typing stays typing
+  if(e.key==='Escape'&&fl&&fl.open){fl.open=false;$('summary',fl).focus();return}
   var t=e.target,typing=/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable;
   if(e.key==='Escape'){var x=$('[data-close]');if(x&&!typing)go(x.getAttribute('href'));if(typing)t.blur();return}
   if(typing||e.metaKey||e.ctrlKey||e.altKey||!cal)return;
@@ -374,6 +405,17 @@ grid.addEventListener('click',function(e){var ev=e.target.closest('.ev.dragging'
 NAV = (("/", "Sync"), ("/calendar", "Calendar"), ("/settings", "Settings"))
 
 
+_asset_v = None
+
+
+def asset_version():
+    """A hash of the stylesheet and script, so a browser fetches them anew whenever they change."""
+    global _asset_v
+    if _asset_v is None:
+        _asset_v = hashlib.sha256((CSS + JS).encode()).hexdigest()[:10]
+    return _asset_v
+
+
 def page(title, body, signed_in=False, flash=None, refresh=None, at="", wide=False):
     """at is the header link this page belongs under; wide gives the two-column sync page room."""
     links = "".join('<a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if href == at else "", name) for href, name in NAV)
@@ -381,10 +423,11 @@ def page(title, body, signed_in=False, flash=None, refresh=None, at="", wide=Fal
     meta = f'<meta http-equiv="refresh" content="{int(refresh)}">' if refresh else ""
     note = f'<p class="flash" role="status">{esc(flash)}</p>' if flash else ""
     size = 32 if signed_in else 64
-    script = '<script src="/app.js" defer></script>'     # every page: keys and drag when signed in, the password eye everywhere
+    v = asset_version()
+    script = f'<script src="/app.js?v={v}" defer></script>'     # every page: keys and drag when signed in, the password eye everywhere
     brand = f'<img src="{MARK}" alt="" width="{size}" height="{size}">CalSync' if signed_in else f'<img src="{MARK}" alt="CalSync" width="{size}" height="{size}">'
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="#ffffff">{meta}'
-            f'<title>{esc(title)} · CalSync</title><link rel="stylesheet" href="/app.css"><link rel="icon" href="{MARK}">'
+            f'<title>{esc(title)} · CalSync</title><link rel="stylesheet" href="/app.css?v={v}"><link rel="icon" href="{MARK}">'
             f'<body class="{"in" if signed_in else "out"}"><header><div class="bar"><a class="brand" href="/">{brand}</a>{nav}</div></header>'
             f'<main{" class=wide" if wide else ""}>{note}{body}</main>{script}</html>')
 
@@ -1085,6 +1128,10 @@ def chip_link(item, day, timed_class=""):
                 + (f' data-href="{esc(item["href"])}"' if item.get("href") else ""))
     tip = f'{item["who"]}{" (copy)" if item["copy"] else ""}{" (skipped)" if item["gone"] else ""}'
     grip = '<span class="rs" aria-hidden="true"></span>' if data else ""
+    words = [item["what"], item["when"], item["who"]]
+    if item["what"] != "Busy" or not item["copy"]:          # a private event's copy shows nothing more
+        words += [item.get("location") or "", (item.get("description") or "")[:300]]
+    data += f' data-find="{esc(" ".join(w for w in words if w).lower())}"'
     return (f'<div class="{cls}"{data} title="{esc(tip)}"><a class="evl" href="{esc(event_link(item, day))}"><span class="t">{esc(item["when"])}</span>{esc(item["what"])}</a>{grip}</div>')
 
 
@@ -1122,13 +1169,20 @@ def calendar_page(csrf, q, flash=None, quick=None):
     step = (f'<a href="{esc(link(d=back.isoformat()))}" aria-label="Earlier" data-prev>&lsaquo;</a><a href="{esc(link(d=today.isoformat()))}" data-today>Today</a>'
             f'<a href="{esc(link(d=fwd.isoformat()))}" aria-label="Later" data-next>&rsaquo;</a>')
     new_at = "/event/new?" + urllib.parse.urlencode({"d": anchor.isoformat(), "cal": show})
-    search = f'<form method="get" action="/search" role="search"><label for="search" class="vh">Search</label><input type="search" id="search" name="q" placeholder="Search" maxlength="200"></form>'
+    search = ('<form method="get" action="/search" role="search"><label for="search" class="vh">Search, or press /</label>'
+              '<input type="search" id="search" name="q" placeholder="Search" maxlength="200" autocomplete="off" aria-describedby="found"></form>')
     legend = [f'<a href="{esc(link(show=""))}"{" aria-current=page" if not show else ""}>Everything</a>']
     legend += [f'<a class="{colour[n]}" href="{esc(link(show=n))}"{" aria-current=page" if show == n else ""}><span class="dot"></span>{esc(label[n])}</a>' for n in names]
     toggle = lambda key, text: (f'<form method="post" action="/calendar/prefs">{hidden_csrf(csrf)}<input type="hidden" name="pref" value="{key}"><input type="hidden" name="back" value="{esc(link())}">'
                                 f'<button aria-pressed="{"true" if prefs[key] else "false"}">{text}</button></form>')
     toggles = (f'<div class="toggles">{toggle("hide_copies", "Hide copies")}{toggle("hide_weekends", "Hide weekends")}{toggle("week_numbers", "Week numbers")}'
-               f'<a class="button plain" href="{esc(new_at)}" data-new>New event</a><button class="plain" data-print hidden>Print</button></div>')
+               f'<button class="plain" data-print hidden>Print</button></div>')
+    on = bool(show) + prefs["hide_copies"] + prefs["hide_weekends"]       # what hides events; week numbers only adds
+    count = f' <span class="fcount" aria-hidden="true">{on}</span><span class="vh">, {on} on</span>' if on else ""
+    filt = (f'<details class="filter"><summary>Filter{count}</summary><div class="fpop">'
+            f'<h2 id="fcal">Calendars</h2><div class="legend" role="group" aria-labelledby="fcal">{"".join(legend)}</div>'
+            f'<h2>Show</h2>{toggles}</div></details>')
+    add = f'<a class="addev" href="{esc(new_at)}" data-new aria-label="New event" title="New event (N)">+</a>'
     if view == "month":
         grid = month_grid(days, per_day, anchor, today, prefs, link)
     else:
@@ -1140,16 +1194,6 @@ def calendar_page(csrf, q, flash=None, quick=None):
         explain = "Your own events from every calendar, one colour each. Once synced, every calendar CalSync writes to holds all of these. "
     bad = "".join(f"<li>{esc(p)}</li>" for p in problems)
     bad = f'<section class="bad"><p>Some calendars couldn\'t be read just now:</p><ul>{bad}</ul></section>' if bad else ""
-    writable = engine.writable_calendars(cfg)
-    try:
-        main = engine.main_calendar(cfg)["name"] if writable else None
-    except SystemExit:
-        main = None
-    pick = q.get("cal", [main or ""])[0]
-    opts = "".join(f'<option value="{esc(c["name"])}"{" selected" if c["name"] == pick else ""}>{esc(c.get("label") or c["name"])}</option>' for c in writable)
-    adder = (f'''<form class="quick" method="post" action="/quick" autocomplete="off">{hidden_csrf(csrf)}<input type="hidden" name="back" value="{esc(link())}">
-<label for="qa" class="vh">Add an event</label><input type="text" id="qa" name="text" required maxlength="300" value="{esc(q.get("text", [""])[0])}" placeholder="Breakfast with friends tomorrow 9am for 2 hours">
-<select name="calendar" aria-label="Add it to">{opts}</select><button>Preview</button></form>''' if writable else "")
     skips = engine.skipped(cfg)
     gone = [x for x in cfg.get("skips", []) if x["key"] in skips]
     skipped_list = ('<h2>Skipped</h2><section class="list">' + "".join(
@@ -1159,8 +1203,8 @@ def calendar_page(csrf, q, flash=None, quick=None):
     tz2 = f" and {esc(prefs['tz2'])}" if prefs["tz2"] and view != "month" else ""
     keys = ('<p class="keys noprint" id="keys" hidden><kbd>D</kbd> day · <kbd>W</kbd> week · <kbd>M</kbd> month · <kbd>T</kbd> today · <kbd>J</kbd>/<kbd>K</kbd> next and back · '
             '<kbd>N</kbd> new event · <kbd>/</kbd> search · <kbd>P</kbd> print · <kbd>Esc</kbd> close</p>')
-    body = f'''<div class="calbar" data-cal-page><h1>Calendar</h1><div class="tools">{search}<nav class="seg" aria-label="View">{seg}</nav><span class="step">{step}</span></div></div>
-{zone_notice()}{adder}{quick or ""}{undo_toast(csrf, q)}<p class="range">{esc(title)}</p><div class="legend" role="group" aria-label="Calendars">{"".join(legend)}</div>{toggles}{bad}
+    body = f'''<div class="calbar" data-cal-page><h1>Calendar</h1><div class="tools">{search}<nav class="seg" aria-label="View">{seg}</nav><span class="step">{step}</span>{filt}{add}</div></div>
+{zone_notice()}{quick or ""}{undo_toast(csrf, q)}<p class="range">{esc(title)}<span class="vh" id="found" role="status"></span></p>{bad}
 {grid}
 <p class="calnote">{explain}Open an event to see it, change it, answer it, or skip copying it. Drag one to move it; drag its bottom edge to make it longer. Click or drag across an empty time to add one there. Times are in {esc(engine.tz_name())}{tz2}. Press <kbd>?</kbd> for keys. Read a moment ago; <a href="{esc(link(fresh="1"))}">refresh</a>.</p>{keys}{skipped_list}'''
     return page("Calendar", body, True, flash, at="/calendar", wide=True)
