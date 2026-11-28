@@ -270,6 +270,17 @@ class Http(Base):
         super().setUp()
         self.token = calsync_mcp.new_token()
 
+    def test_a_second_server_cant_share_the_port(self):
+        with self.assertRaises(OSError):
+            calsync_mcp.make_server(READ, "127.0.0.1", self.port).server_close()
+        err = io.StringIO()
+        with mock.patch.object(calsync_mcp, "BIND", "127.0.0.1"), mock.patch.object(calsync_mcp, "PORT", str(self.port)), \
+                mock.patch.object(sys, "stderr", err):
+            self.assertEqual(calsync_mcp.serve_http(READ), 1)
+        self.assertEqual(err.getvalue().strip(), f"Port {self.port} is already in use, probably by another calsync mcp --http. "
+                                                 "Stop it, or set CALSYNC_MCP_PORT to use another port.")
+        self.assertEqual(self.send()[0], 200)       # the first one still answers
+
     def send(self, method="POST", path="/mcp", body=b'{"jsonrpc":"2.0","id":1,"method":"tools/list"}', **headers):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
         headers = {k.replace("_", "-"): v for k, v in headers.items()}
