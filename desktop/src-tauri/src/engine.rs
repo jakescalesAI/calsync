@@ -27,6 +27,15 @@ pub struct Status {
     pub problems: u32,
 }
 
+/// The engine can't run and says why ("@@calsync {\"fatal\": ...}"), e.g. its port is taken. No restart.
+#[derive(Deserialize)]
+struct Fatal {
+    fatal: String,
+}
+
+/// The engine's exit code for "the port is taken" (calsync_desktop.py EXIT_PORT_IN_USE).
+const EXIT_PORT_IN_USE: i32 = 3;
+
 #[derive(Default)]
 pub struct Engine {
     child: Mutex<Option<Child>>,
@@ -106,7 +115,10 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
         std::thread::spawn(move || {
             for line in BufReader::new(out).lines().map_while(Result::ok) {
                 if let Some(json) = line.strip_prefix(PREFIX) {
-                    if let Ok(s) = serde_json::from_str::<Status>(json) {
+                    if let Ok(f) = serde_json::from_str::<Fatal>(json) {
+                        engine(&app).quitting.store(true, Ordering::SeqCst); // watch() won't restart it
+                        give_up(&app, f.fatal);
+                    } else if let Ok(s) = serde_json::from_str::<Status>(json) {
                         let changed = {
                             let e = engine(&app);
                             let mut now = e.status.lock().unwrap();
@@ -144,6 +156,7 @@ fn watch<R: Runtime>(app: AppHandle<R>, port: u16) {
         let exited = {
             let mut child = e.child.lock().unwrap();
             match child.as_mut().map(|c| c.try_wait()) {
+                Some(Ok(Some(code))) if code.code() == Some(EXIT_PORT_IN_USE) => Some(String::new()),
                 Some(Ok(Some(code))) => Some(code.to_string()),
                 Some(Err(err)) => Some(err.to_string()),
                 Some(Ok(None)) => None,
@@ -152,6 +165,15 @@ fn watch<R: Runtime>(app: AppHandle<R>, port: u16) {
         };
         if let Some(code) = exited {
             if e.quitting.load(Ordering::SeqCst) {
+                return;
+            }
+            if code.is_empty() {
+                // The port is taken. The engine said so on stdout, which normally lands first; this is the backstop.
+                *e.child.lock().unwrap() = None;
+                *e.stdin.lock().unwrap() = None;
+                if e.failed.lock().unwrap().is_none() {
+                    give_up(&app, format!("Port {port} is already in use by another program, so CalSync couldn't start. Quit CalSync from the tray and open it again: it will pick a free port."));
+                }
                 return;
             }
             log::warn!("engine exited: {code}");
@@ -220,5 +242,19 @@ pub fn stop<R: Runtime>(app: &AppHandle<R>) {
         }
         let _ = c.kill();
         let _ = c.wait();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fatal_line_is_told_from_a_status_line() {
+        let fatal = r#"{"fatal":"Port 8495 is already in use by another program"}"#;
+        assert!(serde_json::from_str::<Fatal>(fatal).unwrap().fatal.starts_with("Port 8495"));
+        let status = r#"{"port":8495,"running":false,"enabled":true,"paused":false,"calendars":2}"#;
+        assert!(serde_json::from_str::<Fatal>(status).is_err());
+        assert!(serde_json::from_str::<Status>(status).unwrap().enabled);
     }
 }
