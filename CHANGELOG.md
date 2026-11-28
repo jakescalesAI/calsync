@@ -33,6 +33,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   how to go on) and at most 100 people can sign in with it.
 
 ### Changed
+- Sync page: each account and calendar shows its provider's mark (Google, Microsoft, iCloud, Fastmail, Yahoo, AOL,
+  Zoho, Nextcloud, other CalDAV, .ics link, booking apps), drawn in the page with no outside requests. Signed-in
+  accounts show their address: Google's from its primary calendar, Microsoft's from its calendars' owner, so no new
+  permission is asked. Accounts signed in earlier get it on their next sync.
 - Calendar tab header: one row with Search, Day/Week/Month, ‹ Today ›, a Filter menu (calendars, Hide copies, Hide
   weekends, Week numbers, Print, with a count when something is hidden) and a + button for a new event. Search lights
   up matching events in view as you type; Enter still searches everything. The quick-add box is gone from the page;

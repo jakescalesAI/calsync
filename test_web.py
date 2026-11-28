@@ -230,6 +230,31 @@ class WebTests(unittest.TestCase):
         self.assertIn("Calendly, Cal.com or another booking app", text)
         for name in ("Apple iCloud", "Fastmail", "Yahoo Calendar", "AOL Calendar", "Zoho Calendar", "Nextcloud", "Another CalDAV server", "Proton Calendar"):
             self.assertIn(name, text)
+        # every row has its provider's mark, drawn in the page: no letter tiles, no outside images
+        connect = text.split("Connect an account")[1]
+        self.assertEqual(connect.count('<span class="tile logo" aria-hidden="true"><svg'), 2 + len(calsync.CALDAV_SERVERS) + 2)
+        self.assertNotIn('<span class="tile" aria-hidden="true">', connect)
+        self.assertNotIn("<img", connect)
+        for key in ("google", "outlook", "icloud", "fastmail", "yahoo", "aol", "zoho", "nextcloud", "caldav", "ics", "booking"):
+            self.assertIn(calsync_web.ICONS[key], connect)
+
+    def test_signed_in_accounts_show_their_address_and_mark(self):
+        calsync._save_account("google", {"provider": "google", "app": "calsync", "refresh_token": "r", "email": "sam@gmail.com"})
+        calsync._save_account("work", {"provider": "outlook", "refresh_token": "r"})                # signed in before addresses were kept
+        calsync._save_account("apple", {"provider": "caldav", "service": "Apple iCloud", "server": "https://caldav.icloud.com/", "username": "sam@icloud.com", "password": "p", "homes": []})
+        calsync._save_account("dav", {"provider": "caldav", "service": "", "server": "https://p12-caldav.icloud.com/", "username": "sam", "password": "p", "homes": []})
+        calsync.update_config(lambda c: c.update(calendars=[{"name": "home", "label": "Home", "account": "google", "calendar_id": "sam@gmail.com"},
+                                                            {"name": "w", "label": "Work", "account": "work", "calendar_id": "x"}]))
+        self.start()
+        text = self.req("GET", "/")[1]
+        accounts = text.split("Signed in accounts")[1].split("Connect an account")[0]
+        self.assertIn(calsync_web.ICONS["google"] + '</span><div><b>google</b> <span class="soft">sam@gmail.com</span>', accounts)
+        self.assertIn(calsync_web.ICONS["outlook"] + '</span><div><b>work</b> <span class="soft">Microsoft</span>', accounts)
+        self.assertIn(calsync_web.ICONS["icloud"] + '</span><div><b>apple</b> <span class="soft">sam@icloud.com</span>', accounts)
+        self.assertIn(calsync_web.ICONS["icloud"] + '</span><div><b>dav</b> <span class="soft">CalDAV</span>', accounts)   # known by its server
+        cals = text.split("Your calendars")[1].split("Signed in accounts")[0]
+        self.assertIn(calsync_web.ICONS["google"] + '</span><span class="who"><strong>Home</strong><span class="soft">sam@gmail.com</span>', cals)
+        self.assertIn(calsync_web.ICONS["outlook"] + '</span><span class="who"><strong>Work</strong><span class="soft">work</span>', cals)
 
     def test_caldav_sign_in_is_saved_and_the_password_never_comes_back(self):
         self.start()
@@ -426,7 +451,7 @@ class WebTests(unittest.TestCase):
             r, _ = self.req("GET", f"/?code=abc&state={state}", cookie=False, host=f"127.0.0.1:{self.port}")
         self.assertEqual(r.status, 303)
         self.assertTrue(r.getheader("Location").startswith(f"http://localhost:{self.port}/account?label=work"))
-        self.assertEqual(call.call_args.kwargs["form"]["code"], "abc")
+        self.assertEqual(call.call_args_list[0].kwargs["form"]["code"], "abc")      # then it reads the address with that token
         self.assertEqual(calsync._accounts()["work"], {"provider": "google", "refresh_token": "rt"})
         self.assertEqual(self.req("GET", f"/?code=abc&state={state}", cookie=False)[0].status, 400)
 

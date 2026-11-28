@@ -1757,6 +1757,43 @@ def _save_account(label, data):
         save_json(os.path.join(SECRETS, "accounts.json"), a)
 
 
+def fetch_email(provider, token):
+    """The address a Google or Microsoft account is, read with the calendar scopes it already has (no profile scope):
+    Google's primary calendar is named by it, and Microsoft's calendars name their owner. -> the address, or None."""
+    try:
+        if provider == "google":
+            r = http("GET", "https://www.googleapis.com/calendar/v3/users/me/calendarList/primary", token)
+            found = r.get("id") or r.get("summary")
+        else:
+            r = http("GET", "https://graph.microsoft.com/v1.0/me/calendars?$top=50&$select=owner,isDefaultCalendar", token)
+            cals = r.get("value") or []
+            mine = next((c for c in cals if c.get("isDefaultCalendar")), cals[0] if cals else {})
+            found = (mine.get("owner") or {}).get("address")
+    except Exception:
+        return None
+    return found.strip().lower() if isinstance(found, str) and _EMAIL.fullmatch(found.strip()) else None
+
+
+def remember_email(label, email):
+    """Store an account's address beside its sign-in, so the page can show which account it is."""
+    if not email:
+        return
+    with file_lock("accounts.lock"):
+        a = _accounts()
+        if label in a and a[label].get("email") != email:
+            a[label]["email"] = email
+            save_json(os.path.join(SECRETS, "accounts.json"), a)
+
+
+def backfill_emails(adapters):
+    """Accounts signed in before CalSync kept the address get it on their next sync, with the token the sync used."""
+    known = _accounts()
+    for ad in adapters.values():
+        if isinstance(ad, (GoogleCalendar, OutlookCalendar)) and ad._token and not (known.get(ad.account) or {"email": 1}).get("email"):
+            remember_email(ad.account, fetch_email("google" if isinstance(ad, GoogleCalendar) else "outlook", ad._token))
+            known[ad.account]["email"] = "asked"        # once per account per run
+
+
 def remove_account(label):
     with file_lock("accounts.lock"):
         a = _accounts()
@@ -1890,6 +1927,7 @@ def oauth_finish(provider, code, verifier, redirect, label=None):
     label = label or next_label(provider)
     _save_account(label, {"provider": "google" if provider == "google" else "outlook", "app": "calsync", "refresh_token": r["refresh_token"],
                           **({"tenant": "common"} if provider == "microsoft" else {})})
+    remember_email(label, fetch_email(provider, r.get("access_token")))
     return label
 
 
@@ -1984,6 +2022,7 @@ def google_finish(label, code, redirect):
     if "refresh_token" not in r:
         return "Google returned no refresh token; remove the app at myaccount.google.com/permissions and try again."
     _save_account(label, {"provider": "google", "refresh_token": r["refresh_token"]})
+    remember_email(label, fetch_email("google", r.get("access_token")))
     return None
 
 
@@ -2005,6 +2044,7 @@ def microsoft_device_poll(label, device_code, tenant="common"):
             return False
         raise
     _save_account(label, {"provider": "outlook", "tenant": tenant, "refresh_token": t["refresh_token"]})
+    remember_email(label, fetch_email("outlook", t.get("access_token")))
     return True
 
 
@@ -2638,6 +2678,11 @@ def run_once(dry_run=False, force=False, log=print, decisions=None, pair=None, r
                     qa_errors = 1
                     note(f"! quick-add: {e}")
             s = sync(cals, adapters, dry_run=dry_run, force=force, log=note, cfg=cfg, decisions=decisions, pair=pair, refresh=refresh)
+            if not dry_run:
+                try:
+                    backfill_emails(adapters)
+                except Exception as e:      # only a label on the page; never a reason for a run to fail
+                    log(f"(couldn't read an account's address: {e})")
             s["errors"] += qa_errors
             s["quick_added"] = added
             ag = cfg.get("agenda")

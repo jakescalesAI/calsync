@@ -137,6 +137,7 @@ button.plain,.button.plain{background:var(--tint);color:var(--blue)}button.dange
 .list{padding:0}.row{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 20px}.row+.row::before{content:"";position:absolute;top:0;left:72px;right:0;border-top:.5px solid var(--line)}
 .row>div:not(.actions){flex:1 1 150px;min-width:0;overflow-wrap:anywhere}.row .soft{display:block;font-size:15px}.row button,.row .button{min-height:34px;padding:6px 15px;font-size:15px}
 .tile{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:linear-gradient(#2c3648,#0b0f16);color:#fff;font:600 16px/1 var(--display)}
+.tile.logo{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.tile.logo svg{display:block;width:22px;height:22px}
 .head{display:flex;align-items:center;gap:16px;margin:0 0 16px}section+.button,h1+.button{margin-top:8px}.out main>.button{display:flex;width:fit-content;margin:16px auto 0}
 .chip{display:inline-block;padding:2px 9px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 .5px var(--line);color:var(--dim);font-size:12px;font-weight:500;line-height:1.5;white-space:nowrap}
 .cal{padding:0}summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 20px;border-radius:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
@@ -432,6 +433,58 @@ def page(title, body, signed_in=False, flash=None, refresh=None, at="", wide=Fal
             f'<main{" class=wide" if wide else ""}>{note}{body}</main>{script}</html>')
 
 
+# Small provider marks, drawn here so the page makes no outside requests. Each is a 24x24 SVG in a light tile.
+_SQ = '<rect width="24" height="24" rx="5" fill="{0}"/>'
+ICONS = {
+    "google": '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>'
+              '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>'
+              '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>'
+              '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+    "outlook": '<svg viewBox="0 0 24 24"><path fill="#F25022" d="M1 1h10.5v10.5H1z"/><path fill="#7FBA00" d="M12.5 1H23v10.5H12.5z"/><path fill="#00A4EF" d="M1 12.5h10.5V23H1z"/><path fill="#FFB900" d="M12.5 12.5H23V23H12.5z"/></svg>',
+    "icloud": '<svg viewBox="0 0 24 24"><path fill="#3693F3" d="M6.8 19A5.3 5.3 0 0 1 6 8.47a6.6 6.6 0 0 1 12.36 1.6A4.5 4.5 0 0 1 18 19z"/></svg>',
+    "fastmail": '<svg viewBox="0 0 24 24">' + _SQ.format("#0F2D50") + '<path fill="none" stroke="#69B3E7" stroke-width="2" stroke-linejoin="round" d="M5 7.5h14v9H5z"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="m5 8 7 5.5L19 8"/></svg>',
+    "yahoo": '<svg viewBox="0 0 24 24">' + _SQ.format("#6001D2") + '<path fill="#fff" d="M4.5 7.5h3.1l2.2 5.3 2.2-5.3h3l-4.6 10H7.3l1.3-2.8zM16.4 7.5h3.1l-2.3 6.2h-2.5zM14.6 15h2.6v2.5h-2.6z"/></svg>',
+    "aol": '<svg viewBox="0 0 24 24">' + _SQ.format("#111") + '<path fill="none" stroke="#fff" stroke-width="2.2" d="M5 16.5 7.8 8h.9l2.8 8.5M6 13.8h4.5"/><circle cx="14.6" cy="13.3" r="2.6" fill="none" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" d="M19 8v8.5"/><circle cx="21.2" cy="16" r="1" fill="#39f"/></svg>',
+    "zoho": '<svg viewBox="0 0 24 24"><rect x="1.5" y="6" width="5" height="5" rx="1" fill="#E42527" transform="rotate(-8 4 8.5)"/><rect x="7" y="7" width="5" height="5" rx="1" fill="#089949" transform="rotate(8 9.5 9.5)"/>'
+            '<rect x="12.5" y="6" width="5" height="5" rx="1" fill="#226DB4" transform="rotate(-6 15 8.5)"/><rect x="17.5" y="7" width="5" height="5" rx="1" fill="#F9B21D" transform="rotate(6 20 9.5)"/>'
+            '<path fill="#555" d="M3 15h4.5v1.2l-3 3.2h3V21H2.6v-1.2l3-3.2H3zM10.5 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 1.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM14.5 15h1.6v2.2h2.3V15H20v6h-1.6v-2.3h-2.3V21h-1.6z"/></svg>',
+    "nextcloud": '<svg viewBox="0 0 24 24">' + _SQ.format("#0082C9") + '<g fill="none" stroke="#fff"><circle cx="12" cy="12" r="3.6" stroke-width="2.2"/><circle cx="5.6" cy="12" r="2" stroke-width="1.7"/><circle cx="18.4" cy="12" r="2" stroke-width="1.7"/></g></svg>',
+    "caldav": '<svg viewBox="0 0 24 24" fill="none" stroke="#6e6e73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></svg>',
+    "ics": '<svg viewBox="0 0 24 24" fill="none" stroke="#6e6e73" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>',
+    "booking": '<svg viewBox="0 0 24 24" fill="none" stroke="#6e6e73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4" stroke="#34c759" stroke-width="2"/></svg>',
+}
+_CALDAV_KEYS = {v[0]: k for k, v in engine.CALDAV_SERVERS.items()}
+_CALDAV_HOSTS = (("icloud.com", "icloud"), ("fastmail", "fastmail"), ("yahoo.com", "yahoo"), ("aol.com", "aol"), ("zoho.", "zoho"), ("nextcloud", "nextcloud"))
+
+
+def provider_key(acct):
+    """Which mark an account gets: google, outlook, ics, or the CalDAV service it was connected as (else by its server)."""
+    acct = acct or {}
+    kind = acct.get("provider")
+    if kind in ("google", "outlook", "ics"):
+        return kind
+    if kind != "caldav":
+        return ""
+    key = _CALDAV_KEYS.get(acct.get("service") or "")
+    if key and key != "other":
+        return key
+    host = urllib.parse.urlparse(acct.get("server") or "").netloc.lower()
+    return next((k for bit, k in _CALDAV_HOSTS if bit in host), "caldav")
+
+
+def icon(key, fallback=""):
+    """A provider's mark in a tile the size of the letter tiles; the letter tile when there's no mark."""
+    svg = ICONS.get("caldav" if key == "other" else key)
+    return f'<span class="tile logo" aria-hidden="true">{svg}</span>' if svg else tile(fallback or "?")
+
+
+def account_who(acct):
+    """The address an account signs in as, when CalSync knows it."""
+    acct = acct or {}
+    who = acct.get("email") or (acct.get("username") if acct.get("provider") == "caldav" else "") or ""
+    return who if "@" in who else ""
+
+
 def tile(name):
     """The square with a calendar's or an account's first letter, on the tile of calsync's icon."""
     return f'<span class="tile" aria-hidden="true">{esc(str(name)[:1].upper())}</span>'
@@ -478,7 +531,8 @@ def dashboard(csrf, flash=None, preview=None):
         chips = "".join(f'<span class="chip">{esc(f)}</span>' for f in flags)
         skip = "".join(f'<label class="check"><input type="checkbox" name="skip" value="{esc(n)}"{" checked" if n in c.get("skip_sources", []) else ""}> Don\'t copy {esc(n)} here</label>'
                        for n in names if n != c["name"])
-        out.append(f'''<section class="cal"><details><summary>{tile(c.get("label") or c["name"])}<span class="who"><strong>{esc(c.get("label") or c["name"])}</strong><span class="soft">{esc(c["account"])}</span></span>
+        acct = accounts.get(c["account"])
+        out.append(f'''<section class="cal"><details><summary>{icon(provider_key(acct), c.get("label") or c["name"])}<span class="who"><strong>{esc(c.get("label") or c["name"])}</strong><span class="soft">{esc(account_who(acct) or c["account"])}</span></span>
 <span class="chips">{chips}</span><span class="more">Options</span></summary><div class="opts"><form method="post" action="/calendar/save"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="name" value="{esc(c["name"])}">
 <label class="check"><input type="checkbox" name="busy_only"{" checked" if c.get("busy_only") else ""}> Copies here only say Busy</label>
 <label class="check"><input type="checkbox" name="read_only"{" checked" if c.get("read_only") else ""}> Never write to this calendar</label>
@@ -525,10 +579,10 @@ def connect_body(csrf):
     rows = []
     for label, a in accounts.items():
         kind = a.get("service") or {"google": "Google", "outlook": "Microsoft", "caldav": "CalDAV", "ics": ".ics link"}.get(a["provider"], "")
-        rows.append(f'''<div class="row">{tile(label)}<div><b>{esc(label)}</b> <span class="soft">{kind}</span></div><div class="actions flat"><a class="button" href="/account?label={urllib.parse.quote(label)}">Choose calendars</a>
+        rows.append(f'''<div class="row">{icon(provider_key(a), label)}<div><b>{esc(label)}</b> <span class="soft">{esc(account_who(a) or kind)}</span></div><div class="actions flat"><a class="button" href="/account?label={urllib.parse.quote(label)}">Choose calendars</a>
 <form class="inline" method="post" action="/account/remove"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="label" value="{esc(label)}"><button class="plain">Sign out</button></form></div></div>''')
     existing = ('<h2>Signed in accounts</h2><section class="list">' + "".join(rows) + "</section>") if rows else ""
-    caldav = "".join(f'''<div class="row"><div><b>{"Another CalDAV server" if k == "other" else v[0]}</b></div><a class="button" href="/connect/caldav?p={k}">Connect</a></div>'''
+    caldav = "".join(f'''<div class="row">{icon(k)}<div><b>{"Another CalDAV server" if k == "other" else v[0]}</b></div><a class="button" href="/connect/caldav?p={k}">Connect</a></div>'''
                      for k, v in engine.CALDAV_SERVERS.items())
     one = {**oneclick("google"), **oneclick("microsoft")}
     sign = lambda k, name: (f'<a class="button" href="{esc(one[k])}" target="_blank" rel="noopener" data-oauth-wait="/connect/wait?flow={esc(one[k + "_state"])}">Sign in with {name}</a>'
@@ -538,11 +592,11 @@ def connect_body(csrf):
     advanced = ('<p class="soft adv"><a href="/connect/advanced">Advanced: use your own OAuth app</a></p>' if one.get("google") or one.get("microsoft")
                 else '<p class="soft adv">One-click sign-in works when you open CalSync on the computer it runs on. From here, use your own sign-in app. <a href="/connect/advanced">More</a></p>' if one.get("remote") else "")
     return f'''{existing}<h2>Connect an account</h2>
-<section class="list"><div class="row"><div><b>Google Calendar</b>{unverified if one.get("google") else ""}</div>{sign("google", "Google")}</div>
-<div class="row"><div><b>Outlook or Microsoft 365</b> <span class="soft">Work and school accounts too, unless your organisation blocks outside apps.</span></div>{sign("microsoft", "Microsoft")}</div>
+<section class="list"><div class="row">{icon("google")}<div><b>Google Calendar</b>{unverified if one.get("google") else ""}</div>{sign("google", "Google")}</div>
+<div class="row">{icon("outlook")}<div><b>Outlook or Microsoft 365</b> <span class="soft">Work and school accounts too, unless your organisation blocks outside apps.</span></div>{sign("microsoft", "Microsoft")}</div>
 {caldav}</section>{advanced}
-<section class="list"><div class="row long"><div><b>Published .ics link</b> <span class="soft">Read-only: its events are copied out, nothing is written back. For Proton Calendar, an Exchange server, or an organization that blocks outside apps.</span></div><a class="button" href="/connect/ics">Add link</a></div>
-<div class="row long"><div><b>Calendly, Cal.com or another booking app</b> <span class="soft">Nothing to add here. Connect the booking app to any calendar above. CalSync keeps that calendar showing your busy times from all the others.</span></div><a class="button plain" href="https://docs.getcalsync.app/booking-apps/">How it works</a></div></section>'''
+<section class="list"><div class="row long">{icon("ics")}<div><b>Published .ics link</b> <span class="soft">Read-only: its events are copied out, nothing is written back. For Proton Calendar, an Exchange server, or an organization that blocks outside apps.</span></div><a class="button" href="/connect/ics">Add link</a></div>
+<div class="row long">{icon("booking")}<div><b>Calendly, Cal.com or another booking app</b> <span class="soft">Nothing to add here. Connect the booking app to any calendar above. CalSync keeps that calendar showing your busy times from all the others.</span></div><a class="button plain" href="https://docs.getcalsync.app/booking-apps/">How it works</a></div></section>'''
 
 
 def oneclick(provider):

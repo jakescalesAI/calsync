@@ -78,6 +78,41 @@ class EngineTests(unittest.TestCase):
         self.assertEqual((label, again), ("google", "google-2"))
         self.assertEqual(calsync._accounts()["google"], {"provider": "google", "app": "calsync", "refresh_token": "r-123"})
 
+    def test_the_account_address_is_kept_from_the_calendar_scopes(self):
+        calls = []
+
+        def api(method, url, token=None, body=None, form=None, headers=None):
+            calls.append((url, token))
+            if "token" in url:
+                return {"access_token": "at", "refresh_token": "r-1"}
+            if "googleapis.com/calendar/v3/users/me/calendarList/primary" in url:
+                return {"id": "Sam@Gmail.com", "summary": "Sam@Gmail.com"}
+            if "graph.microsoft.com/v1.0/me/calendars" in url:
+                return {"value": [{"owner": {"address": "other@x.com"}}, {"isDefaultCalendar": True, "owner": {"name": "Sam", "address": "sam@outlook.com"}}]}
+            raise AssertionError(url)
+        with mock.patch.object(calsync, "http", api):
+            g = calsync.oauth_finish("google", "c", "v", "http://127.0.0.1:8484/oauth/google")
+            m = calsync.oauth_finish("microsoft", "c", "v", "http://localhost:8495")
+        self.assertEqual((calsync._accounts()[g]["email"], calsync._accounts()[m]["email"]), ("sam@gmail.com", "sam@outlook.com"))
+        self.assertIn(("https://www.googleapis.com/calendar/v3/users/me/calendarList/primary", "at"), calls)    # with the sign-in's own token
+        self.assertFalse([u for u, _ in calls if "/me?" in u or u.endswith("/me") or "userinfo" in u])         # no profile scope needed
+        # an answer that isn't an address, or an error, keeps the sign-in and stores nothing
+        with mock.patch.object(calsync, "http", lambda *a, **k: {"id": "not an address"}):
+            self.assertIsNone(calsync.fetch_email("google", "t"))
+        with mock.patch.object(calsync, "http", side_effect=RuntimeError("403")):
+            self.assertIsNone(calsync.fetch_email("outlook", "t"))
+
+    def test_accounts_from_before_get_their_address_on_the_next_sync(self):
+        calsync._save_account("old", {"provider": "google", "app": "calsync", "refresh_token": "r"})
+        ad = calsync.GoogleCalendar("old", "primary")
+        unused = calsync.OutlookCalendar("ms", "x")             # never used this run: no token, so nothing is asked
+        ad._token = "tok"
+        with mock.patch.object(calsync, "http", return_value={"id": "old@gmail.com"}) as api:
+            calsync.backfill_emails({"a": ad, "b": unused, "c": calsync.GoogleCalendar("old", "other")})
+            calsync.backfill_emails({"a": ad})                      # already known: not asked again
+        self.assertEqual(calsync._accounts()["old"]["email"], "old@gmail.com")
+        self.assertEqual(api.call_count, 1)
+
     def test_microsoft_sends_no_secret(self):
         tokens = TokenServer()
         with mock.patch.object(calsync, "http", tokens):
