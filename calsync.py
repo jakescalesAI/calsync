@@ -47,6 +47,33 @@ def set_home(path):
 
 
 set_home(os.environ.get("CALSYNC_HOME") or "~/.calsync")
+
+
+class ExclusivePort:
+    """Mix into a socketserver server so it has its port to itself. On Windows, SO_REUSEADDR (which Python's servers
+    set) lets a second program bind a port that's already listening, and the two then answer at random; there it uses
+    SO_EXCLUSIVEADDRUSE instead. Linux and macOS keep SO_REUSEADDR, which there only lets a restart reuse the port."""
+    allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self):
+        if sys.platform == "win32":
+            import socket
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+class PortInUse(SystemExit):
+    """The port is taken. A SystemExit carrying the words to show, so a command line prints them and stops."""
+
+
+def port_in_use(error, port, setting, who, page=True):
+    """-> PortInUse with the words for this, when an OSError from bind() means another program has the port; else None.
+    Windows says WSAEADDRINUSE (10048), or WSAEACCES (10013) when the other one holds it exclusively."""
+    import errno
+    if not isinstance(error, OSError) or not (error.errno == errno.EADDRINUSE or getattr(error, "winerror", None) in (10048, 10013)):
+        return None
+    go = f"Open http://localhost:{port}, or set {setting}" if page else f"Stop it, or set {setting}"
+    return PortInUse(f"Port {port} is already in use, probably by {who}. {go} to use another port.")
 TAG = "calsync"                      # Google private extended property key
 TAG_X = "calsync_x"                  # a hash of what else a copy carries (notes, colour, privacy, reminders), so a change there is seen
 ICS_TAG = "X-CALSYNC"                # the same tag on a CalDAV event

@@ -633,8 +633,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
     do_GET = do_DELETE = do_PUT = refuse
 
 
+class Server(engine.ExclusivePort, http.server.ThreadingHTTPServer):
+    pass
+
+
 def make_server(opts, bind=None, port=None):
-    server = http.server.ThreadingHTTPServer((bind or BIND, int(PORT) if port is None else port), Handler)
+    server = Server((bind or BIND, int(PORT) if port is None else port), Handler)
     server.daemon_threads = True
     server.opts = opts
     server.handle_error = lambda *_: None   # a dropped connection is not worth a traceback
@@ -647,7 +651,8 @@ def serve_http(opts):
     try:
         server = make_server(opts)
     except (ValueError, OverflowError, OSError) as e:
-        print(f"calsync can't listen on {BIND}:{PORT}: {e}", file=sys.stderr)
+        taken = engine.port_in_use(e, PORT, "CALSYNC_MCP_PORT", "another calsync mcp --http", page=False)
+        print(f"{taken}" if taken else f"calsync can't listen on {BIND}:{PORT}: {e}", file=sys.stderr)
         return 1
 
     def stop_now(*_):

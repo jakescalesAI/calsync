@@ -1,5 +1,5 @@
 """Web page tests against a real local server and in-memory calendars: python3 -m unittest test_web"""
-import contextlib, http.client, json, os, re, socket, stat, tempfile, threading, time, unittest, urllib.parse
+import contextlib, http.client, json, os, re, socket, stat, sys, tempfile, threading, time, unittest, urllib.parse
 from unittest import mock
 
 home = os.environ.setdefault("CALSYNC_HOME", tempfile.mkdtemp())    # never your real one
@@ -261,6 +261,21 @@ class WebTests(unittest.TestCase):
         self.assertEqual(self.req("GET", "/", host=f"127.0.0.1:{self.port}")[0].status, 200)
         self.assertEqual(self.req("POST", "/start", {"csrf": token}, origin="", headers={"Referer": f"http://localhost:{self.port}/"})[0].status, 303)
         self.assertTrue(calsync.load_json(calsync.CONFIG, {}).get("enabled"))
+
+    def test_a_second_calsync_cant_share_its_port(self):
+        first = calsync_web.Server(("127.0.0.1", 0), calsync_web.Handler)      # listening, as a running CalSync is
+        self.addCleanup(first.server_close)
+        port = first.server_address[1]
+        with mock.patch.object(calsync_web, "PORT", calsync_web.PORT), mock.patch.object(calsync_web, "scheduler") as sched:
+            with self.assertRaises(calsync.PortInUse) as taken:
+                calsync_web.serve("127.0.0.1", port, block=False)
+        self.assertEqual(str(taken.exception), f"Port {port} is already in use, probably by another CalSync. "
+                                               f"Open http://localhost:{port}, or set CALSYNC_PORT to use another port.")
+        self.assertIsInstance(taken.exception, SystemExit)     # `calsync web` prints that and stops
+        sched.assert_not_called()                              # and no second sync starts beside the first
+        # Windows' SO_REUSEADDR would have let it share the port; there it takes the port for itself instead
+        self.assertEqual(calsync_web.Server.allow_reuse_address, sys.platform != "win32")
+        self.assertIsNone(calsync.port_in_use(OSError(99, "cannot assign"), port, "CALSYNC_PORT", "x"))   # other bind errors stay as they are
 
     def test_no_cors_headers(self):
         r, _ = self.req("GET", "/", headers={"Origin": "https://evil.example"})
