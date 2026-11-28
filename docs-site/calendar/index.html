@@ -65,9 +65,9 @@
 <h1>The Calendar tab</h1>
 <p class="lede">Every calendar in one place, with your own events in one colour each. You can add, change, move and delete events here, and CalSync copies them out by your sync rules.</p>
 <h2>Views and keys</h2>
-<p>Day, week and month. The day and week views are a time grid. Keys: <kbd>D</kbd> day, <kbd>W</kbd> week, <kbd>M</kbd> month, <kbd>T</kbd> today, <kbd>J</kbd> and <kbd>K</kbd> next and back, <kbd>N</kbd> new event, <kbd>/</kbd> search, <kbd>P</kbd> print, <kbd>Esc</kbd> close, <kbd>?</kbd> show the keys.</p>
+<p>Day, week and month. The day and week views are a time grid. One row at the top holds Search, Day, Week and Month, &lsaquo; Today &rsaquo;, <strong>Filter</strong> and <strong>+</strong>. Keys: <kbd>D</kbd> day, <kbd>W</kbd> week, <kbd>M</kbd> month, <kbd>T</kbd> today, <kbd>J</kbd> and <kbd>K</kbd> next and back, <kbd>N</kbd> new event, <kbd>/</kbd> search, <kbd>P</kbd> print, <kbd>Esc</kbd> close, <kbd>?</kbd> show the keys.</p>
 <h2>Add an event</h2>
-<p>Press <strong>New event</strong>, or double-click an empty time. Pick the calendar, the time or all day, a repeat (every day, weekday, week, month or year, with an optional end), a colour, guests, a Google Meet or Microsoft Teams link, the place, busy or free, private, and a description. For Zoom, paste the link into the place. Quick add still takes plain words, like <code>lunch with Sam fri 1pm</code>.</p>
+<p>Press <strong>+</strong>, or click or drag across an empty time. Pick the calendar, the time or all day, a repeat (every day, weekday, week, month or year, with an optional end), a colour, guests, a Google Meet or Microsoft Teams link, the place, busy or free, private, and a description. For Zoom, paste the link into the place. From the command line, quick add takes plain words: <code>calsync new lunch with Sam fri 1pm</code>.</p>
 <p>Guests get an invite from Google or Microsoft calendars. CalDAV calendars such as iCloud don't send invites from CalSync.</p>
 <h2>Change, move or delete</h2>
 <p>Open an event to change it, or drag it to a new time or day. Drag its bottom edge to change how long it is. For a repeating event you choose: only this one, this one and the ones after it, or every one. If it has guests, you choose whether to email them. Microsoft always tells guests about changes.</p>
@@ -77,6 +77,7 @@
 <h2>Invites</h2>
 <p>An invite you received has <strong>Going</strong>, <strong>Maybe</strong> and <strong>No</strong>, and a <strong>Join</strong> button when it has a video call link.</p>
 <h2>What to show</h2>
+<p><strong>Filter</strong> holds these. A number on it says how many are hiding events.</p>
 <ul>
 <li>Pick a calendar's colour from its options on the Sync tab.</li>
 <li>Pick one calendar to see only what is on it, with CalSync's copies striped in their source's colour.</li>
@@ -85,7 +86,7 @@
 <li><strong>Print</strong> gives a clean page you can also save as a PDF.</li>
 </ul>
 <h2>Search</h2>
-<p>Search looks through titles, places, notes and guests on every calendar, 90 days back and a year ahead. Narrow it with <code>cal:work</code>, <code>from:someone@example.com</code> (who sent the invite), <code>before:2026-12-31</code> and <code>after:2026-12-01</code>.</p>
+<p>As you type in Search, events in view that match light up and the rest fade: it looks at the title, time, place, calendar and description. <kbd>Esc</kbd> clears it. Press <kbd>Enter</kbd> to search everything: titles, places, notes and guests on every calendar, 90 days back and a year ahead. Narrow it with <code>cal:work</code>, <code>from:someone@example.com</code> (who sent the invite), <code>before:2026-12-31</code> and <code>after:2026-12-01</code>.</p>
 <h2>Without JavaScript</h2>
 <p>Every part of the tab works with plain links and forms. One small script from CalSync itself adds the keys, dragging and the Undo countdown.</p>
 

@@ -122,9 +122,6 @@ button:hover,.button:hover{text-decoration:none}button:active,.button:active{opa
 .pw{position:relative;display:block}.pw input{padding-right:52px}
 .pw button.eye{position:absolute;top:50%;right:4px;width:40px;min-height:0;height:40px;padding:0;margin:0;transform:translateY(-50%);border-radius:8px;background:none;color:var(--dim)}
 .pw button.eye:hover{background:var(--hover);color:var(--text)}.pw button.eye:active{opacity:.6}.pw button.eye svg{width:22px;height:22px;display:block}
-.more{position:sticky;z-index:4;height:0;display:flex;justify-content:center;pointer-events:none}.more.up{top:0}.more.down{bottom:0;margin-top:auto}.more[hidden]{display:none}
-.more button{pointer-events:auto;min-height:0;height:22px;margin:3px 0;padding:0 8px;border-radius:999px;background:var(--text);color:#fff;font-size:11px;font-weight:600;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.more.down button{transform:translateY(calc(-100% - 6px))}
 .tg-day .ev.ghost{z-index:3;border:1.5px dashed var(--blue);background:var(--tint);pointer-events:none}.tg-day.picking{cursor:ns-resize}
 dialog.evdlg{width:min(640px,calc(100vw - 32px));max-height:min(88vh,920px);padding:0;border:0;border-radius:18px;background:var(--bg);color:var(--text);box-shadow:0 24px 64px rgba(0,0,0,.22);overflow:auto}
 dialog.evdlg::backdrop{background:rgba(0,0,0,.28)}.dlgin{position:relative;padding:22px 22px 18px}.evdlg h1{margin:0 40px 14px 0;font-size:22px;text-align:left}.evdlg h1:focus{outline:none}
@@ -140,6 +137,7 @@ button.plain,.button.plain{background:var(--tint);color:var(--blue)}button.dange
 .list{padding:0}.row{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 20px}.row+.row::before{content:"";position:absolute;top:0;left:72px;right:0;border-top:.5px solid var(--line)}
 .row>div:not(.actions){flex:1 1 150px;min-width:0;overflow-wrap:anywhere}.row .soft{display:block;font-size:15px}.row button,.row .button{min-height:34px;padding:6px 15px;font-size:15px}
 .tile{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:linear-gradient(#2c3648,#0b0f16);color:#fff;font:600 16px/1 var(--display)}
+.tile.logo{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.tile.logo svg{display:block;width:22px;height:22px}
 .head{display:flex;align-items:center;gap:16px;margin:0 0 16px}section+.button,h1+.button{margin-top:8px}.out main>.button{display:flex;width:fit-content;margin:16px auto 0}
 .chip{display:inline-block;padding:2px 9px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 .5px var(--line);color:var(--dim);font-size:12px;font-weight:500;line-height:1.5;white-space:nowrap}
 .cal{padding:0}summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 20px;border-radius:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
@@ -178,7 +176,7 @@ h2.big{margin:40px 0 12px;padding:0;color:var(--text);font:700 26px/1.15 var(--d
 .adv{margin:-4px 0 12px;padding:0 20px;font-size:14px}section.warn{background:var(--bad-bg);color:var(--text)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.quick input[type=text]{flex:1 1 320px;width:auto}.quick select{flex:0 1 180px;width:auto}
-.qpre{margin:10px 0 4px;box-shadow:0 0 0 1px var(--line)}.qline{font-size:17px}.warn{padding:10px 14px;border-radius:12px;background:var(--bad-bg);color:var(--bad)}
+.warn{padding:10px 14px;border-radius:12px;background:var(--bad-bg);color:var(--bad)}
 .evd{margin:0 0 4px}.evd>summary{display:block;margin:0;padding:4px 6px 4px 8px;border-radius:6px;list-style:none;cursor:pointer}.evd>summary::-webkit-details-marker{display:none}.evd>summary:hover{background:color-mix(in srgb,var(--k) 22%,#fff)}
 .evd[open]>summary{border-radius:6px 6px 0 0}.evm{padding:8px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;background:#fff;font-size:12px}.evm p{margin:0 0 6px}.evm button{min-height:30px;padding:4px 12px;font-size:13px}
 .ev.gone{opacity:.5;text-decoration:line-through}
@@ -209,7 +207,15 @@ textarea{min-height:96px;resize:vertical}.days{display:flex;flex-wrap:wrap;gap:6
 .why{padding:0}.why details{border-top:.5px solid var(--line)}.why details:first-child{border-top:0}.why summary{padding:10px 20px;border-radius:0;font-size:15px}.why .soft{font-size:13px}
 .why ul{margin:0;padding:0 20px 12px 20px;list-style:none;font-size:14px}.why li{padding:3px 0}.why li b{font-weight:600}.yes{color:#248a3d}.no{color:var(--dim)}
 .runs{padding:0}.run>summary{padding:12px 20px}.run+.run{border-top:.5px solid var(--line)}.run pre{margin:0 20px 16px}
-.calbar .tools form{display:inline-flex}.tools input[type=search]{width:220px;min-height:36px;padding:6px 14px;border-radius:999px}
+.calbar .tools{position:relative;justify-content:flex-end}.calbar .tools form{display:inline-flex}
+.tools input[type=search]{width:220px;min-height:36px;padding:6px 14px 6px 34px;border-radius:999px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 11px center/16px}
+.filter>summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--panel);color:var(--text);font-size:14px;font-weight:600;list-style:none}
+.filter>summary::-webkit-details-marker{display:none}.filter>summary:hover,.filter[open]>summary{background:var(--hover);box-shadow:inset 0 0 0 1px var(--line)}
+.fcount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--blue);color:#fff;font-size:11px;font-weight:700}
+.fpop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(360px,calc(100vw - 32px));padding:14px;border-radius:14px;background:var(--bg);box-shadow:0 12px 40px rgba(0,0,0,.18),0 0 0 .5px var(--line)}
+.fpop h2{margin:0 0 8px;padding:0;color:var(--dim);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}.fpop .toggles{margin:0}.fpop .legend{margin:0 0 14px}
+.addev{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-size:22px;font-weight:500;line-height:1;text-decoration:none}.addev:hover{text-decoration:none;filter:brightness(1.08)}
+.finding .ev.dim{opacity:.22}.ev.hit{box-shadow:0 0 0 2px var(--blue);z-index:2}
 .toggles{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.toggles button{min-height:30px;padding:4px 12px;font-size:13px;background:var(--panel);color:var(--text);font-weight:500}.toggles button[aria-pressed=true]{background:var(--text);color:#fff}
 .tg{display:grid;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line);background:#fff}
 .tg-head,.tg-all,.tg-body{display:grid;grid-template-columns:var(--gut,56px) repeat(var(--n,7),minmax(0,1fr))}
@@ -219,7 +225,7 @@ textarea{min-height:96px;resize:vertical}.days{display:flex;flex-wrap:wrap;gap:6
 .tg-scroll{max-height:70vh;overflow-y:auto;scrollbar-gutter:stable}.tg-head,.tg-all{overflow-y:hidden;scrollbar-gutter:stable}.tg-body{position:relative}
 .tg-hours{display:grid;grid-auto-rows:48px;font-size:11px;color:var(--faint);text-align:right}.tg-hours span{padding:0 8px;transform:translateY(-7px)}
 .tg-hours.two{grid-template-columns:1fr 1fr}
-.tg-day{position:relative;display:flex;flex-direction:column;height:1152px;border-left:1px solid var(--line);background:repeating-linear-gradient(#fff 0 47px,var(--line) 47px 48px)}
+.tg-day{position:relative;height:1152px;border-left:1px solid var(--line);background:repeating-linear-gradient(#fff 0 47px,var(--line) 47px 48px)}
 .tg-day.today{background:repeating-linear-gradient(#f7fbff 0 47px,var(--line) 47px 48px)}.tg-day.wk{background:repeating-linear-gradient(#fbfbfd 0 47px,var(--line) 47px 48px)}
 .tg-day .ev,.tg-day .evl{position:absolute;left:2px;right:2px;margin:0;white-space:normal;overflow:hidden;z-index:1}
 .ev a,.evl{color:inherit;text-decoration:none}.evl{display:block}.evl:hover{text-decoration:none;filter:brightness(.97)}
@@ -233,8 +239,11 @@ textarea{min-height:96px;resize:vertical}.days{display:flex;flex-wrap:wrap;gap:6
 .results{padding:0}.results .row{padding:10px 20px}.results .when{flex:0 0 150px;color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
 .keys{font-size:13px;color:var(--dim)}kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 .5px var(--line),0 1px 0 var(--line);font:600 12px var(--sans);text-align:center}
 @media (max-width:560px){.tg{--gut:38px}.tg.tz2{--gut:84px}.tg-hours span{padding:0 3px;font-size:9px}.tg-day .ev{overflow-wrap:normal;word-break:keep-all;hyphens:none}.tg-head .zones{font-size:0}.tg.d7 .ev .t,.tg.d5 .ev .t{display:none}.tg-day .ev{padding:2px 3px;font-size:10px;border-left-width:2px}}
-@media (max-width:760px){.tg.d7{--n:7}.tg-head>div{padding:6px 0;font-size:11px}.tg-day .ev{font-size:10px;padding:2px 3px}.tools input[type=search]{width:100%}}
-@media print{header,.tools,.toggles,.quick,.legend,.calnote,.toast,.flash,.noprint{display:none!important}main,main.wide{max-width:none;padding:0}.tg-scroll{max-height:none;overflow:visible}body{font-size:12px}.grid,.tg{box-shadow:none;border:1px solid #ccc}}
+@media (max-width:760px){.tg.d7{--n:7}.tg-head>div{padding:6px 0;font-size:11px}.tg-day .ev{font-size:10px;padding:2px 3px}.calbar{align-items:flex-start}}
+@media (max-width:560px){.calbar .tools{flex:1 1 100%;justify-content:flex-start;gap:8px}.tools input[type=search]{width:min(220px,58vw)}
+.tools input[type=search]:not(:focus):placeholder-shown{width:36px;padding:0;color:transparent;background-position:center;cursor:pointer}.tools input[type=search]::-webkit-search-cancel-button{display:none}
+.tools input[type=search]:not(:focus):placeholder-shown::placeholder{color:transparent}.calbar nav.seg{flex:none}.calbar .seg a{flex:none;padding:6px 10px}.step a{min-width:34px;padding:0 10px}.filter>summary{padding:0 12px}}
+@media print{header,.tools,.toggles,.quick,.fpop,.legend,.calnote,.toast,.flash,.noprint{display:none!important}main,main.wide{max-width:none;padding:0}.tg-scroll{max-height:none;overflow:visible}body{font-size:12px}.grid,.tg{box-shadow:none;border:1px solid #ccc}}
 """
 CSS += "".join(f".s{i}{{top:{i * SLOT}px}}" for i in range(96))
 CSS += "".join(f".l{i}{{height:{i * SLOT - 2}px}}" for i in range(1, 97))
@@ -297,8 +306,28 @@ document.addEventListener('click',function(e){
   var a=e.target.closest('a[data-new], .ev a.evl');if(!a||!cal)return;
   e.preventDefault();dialogFor(a.getAttribute('href'));
 });
+// Filter: a <details> menu; a click outside or Esc closes it
+var fl=$('details.filter');
+if(fl)document.addEventListener('click',function(e){if(fl.open&&!fl.contains(e.target))fl.open=false});
+// Search: as you type, light up the events in view that match and dim the rest; Enter opens the full results page
+var sbox=cal&&$('#search'),found=$('#found'),stimer=0;
+function finding(){
+  var words=sbox.value.trim().toLowerCase().split(/\s+/).filter(Boolean),hits=[];
+  $$('.ev[data-find]').forEach(function(x){var f=x.getAttribute('data-find'),ok=words.length&&words.every(function(w){return f.indexOf(w)>=0});
+    x.classList.toggle('hit',!!ok);x.classList.toggle('dim',!!words.length&&!ok);if(ok)hits.push(x)});
+  body.classList.toggle('finding',!!words.length);
+  if(found)found.textContent=words.length?(hits.length?hits.length+(hits.length===1?' event matches':' events match')+' in this view. Enter searches everything.':'Nothing in this view matches. Enter searches everything.'):'';
+  var sc=$('.tg-scroll'),first=hits.filter(function(x){return sc&&sc.contains(x)}).sort(function(a,b){return a.offsetTop-b.offsetTop})[0];
+  if(first&&(first.offsetTop+first.offsetHeight<sc.scrollTop||first.offsetTop>sc.scrollTop+sc.clientHeight))sc.scrollTop=Math.max(0,first.offsetTop-48);
+}
+if(sbox){
+  sbox.addEventListener('input',function(){clearTimeout(stimer);stimer=setTimeout(finding,150)});
+  sbox.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();clearTimeout(stimer);sbox.value='';finding();sbox.blur()}});
+  if(sbox.value)finding();
+}
 document.addEventListener('keydown',function(e){
   if(dlg&&dlg.open)return;           // the dialog has the keys: Esc closes it, typing stays typing
+  if(e.key==='Escape'&&fl&&fl.open){fl.open=false;$('summary',fl).focus();return}
   var t=e.target,typing=/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable;
   if(e.key==='Escape'){var x=$('[data-close]');if(x&&!typing)go(x.getAttribute('href'));if(typing)t.blur();return}
   if(typing||e.metaKey||e.ctrlKey||e.altKey||!cal)return;
@@ -335,22 +364,10 @@ if(sc&&!location.hash){
   else if(first!==null)y=first-24;
   sc.scrollTop=Math.max(0,y);
 }
-// per day: how many events are above or below what's in view, as a marker that scrolls to them
-function marker(d,cls){var m=$('.more.'+cls,d);if(!m){m=document.createElement('div');m.className='more '+cls;m.hidden=true;m.innerHTML='<button type="button"></button>';
-  if(cls==='up')d.insertBefore(m,d.firstChild);else d.appendChild(m);
-  m.firstChild.addEventListener('click',function(){var to=+m.getAttribute('data-to');sc.scrollTo({top:Math.max(0,to-(cls==='up'?24:48)),behavior:'smooth'})})}return m}
-function markers(){if(!sc)return;var top=sc.scrollTop,bot=top+sc.clientHeight;
-  cols().forEach(function(d){var up=0,down=0,upTo=null,downTo=null;
-    evs(d).forEach(function(x){var a=x.offsetTop,b=a+x.offsetHeight;
-      if(b<=top+4){up++;if(upTo===null||a>upTo)upTo=a}else if(a>=bot-4){down++;if(downTo===null||a<downTo)downTo=a}});
-    [['up',up,upTo,'\u2191 '+up+' earlier'],['down',down,downTo,'\u2193 '+down+' later']].forEach(function(s){var m=marker(d,s[0]);m.hidden=!s[1];
-      if(s[1]){m.setAttribute('data-to',s[2]);m.firstChild.textContent=s[3];m.firstChild.setAttribute('aria-label',s[1]+(s[1]===1?' event ':' events ')+(s[0]==='up'?'earlier':'later')+' on '+d.getAttribute('data-date'))}})})}
-var queued=false;function soon(){if(!queued){queued=true;requestAnimationFrame(function(){queued=false;markers()})}}
-if(sc){sc.addEventListener('scroll',soon,{passive:true});window.addEventListener('resize',soon);markers()}
 function post(url,data){var f=new URLSearchParams(data);f.append('csrf',csrf);return fetch(url,{method:'POST',body:f,credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'}})}
 function hm(q){q=Math.max(0,Math.min(95,q));var hh=Math.floor(q/4),mm=(q%4)*15;return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm}
 grid.addEventListener('pointerdown',function(e){
-  var d=e.target.closest('.tg-day');if(!d||e.button!==0||e.target.closest('.ev, .more'))return;
+  var d=e.target.closest('.tg-day');if(!d||e.button!==0||e.target.closest('.ev'))return;
   var at=function(m){return Math.max(0,Math.min(95,Math.floor((m.clientY-d.getBoundingClientRect().top)/slot)))},q0=at(e),q1=q0,moved=false,ghost=null,touch=e.pointerType==='touch';
   if(!touch)e.preventDefault();
   function show(){if(!ghost){ghost=document.createElement('div');d.appendChild(ghost);d.classList.add('picking')}
@@ -389,6 +406,17 @@ grid.addEventListener('click',function(e){var ev=e.target.closest('.ev.dragging'
 NAV = (("/", "Sync"), ("/calendar", "Calendar"), ("/settings", "Settings"))
 
 
+_asset_v = None
+
+
+def asset_version():
+    """A hash of the stylesheet and script, so a browser fetches them anew whenever they change."""
+    global _asset_v
+    if _asset_v is None:
+        _asset_v = hashlib.sha256((CSS + JS).encode()).hexdigest()[:10]
+    return _asset_v
+
+
 def page(title, body, signed_in=False, flash=None, refresh=None, at="", wide=False):
     """at is the header link this page belongs under; wide gives the two-column sync page room."""
     links = "".join('<a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if href == at else "", name) for href, name in NAV)
@@ -396,12 +424,67 @@ def page(title, body, signed_in=False, flash=None, refresh=None, at="", wide=Fal
     meta = f'<meta http-equiv="refresh" content="{int(refresh)}">' if refresh else ""
     note = f'<p class="flash" role="status">{esc(flash)}</p>' if flash else ""
     size = 32 if signed_in else 64
-    script = '<script src="/app.js" defer></script>'     # every page: keys and drag when signed in, the password eye everywhere
+    v = asset_version()
+    script = f'<script src="/app.js?v={v}" defer></script>'     # every page: keys and drag when signed in, the password eye everywhere
     brand = f'<img src="{MARK}" alt="" width="{size}" height="{size}">CalSync' if signed_in else f'<img src="{MARK}" alt="CalSync" width="{size}" height="{size}">'
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="#ffffff">{meta}'
-            f'<title>{esc(title)} · CalSync</title><link rel="stylesheet" href="/app.css"><link rel="icon" href="{MARK}">'
+            f'<title>{esc(title)} · CalSync</title><link rel="stylesheet" href="/app.css?v={v}"><link rel="icon" href="{MARK}">'
             f'<body class="{"in" if signed_in else "out"}"><header><div class="bar"><a class="brand" href="/">{brand}</a>{nav}</div></header>'
             f'<main{" class=wide" if wide else ""}>{note}{body}</main>{script}</html>')
+
+
+# Small provider marks, drawn here so the page makes no outside requests. Each is a 24x24 SVG in a light tile.
+_SQ = '<rect width="24" height="24" rx="5" fill="{0}"/>'
+ICONS = {
+    "google": '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>'
+              '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>'
+              '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>'
+              '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+    "outlook": '<svg viewBox="0 0 24 24"><path fill="#F25022" d="M1 1h10.5v10.5H1z"/><path fill="#7FBA00" d="M12.5 1H23v10.5H12.5z"/><path fill="#00A4EF" d="M1 12.5h10.5V23H1z"/><path fill="#FFB900" d="M12.5 12.5H23V23H12.5z"/></svg>',
+    "icloud": '<svg viewBox="0 0 24 24"><path fill="#3693F3" d="M6.8 19A5.3 5.3 0 0 1 6 8.47a6.6 6.6 0 0 1 12.36 1.6A4.5 4.5 0 0 1 18 19z"/></svg>',
+    "fastmail": '<svg viewBox="0 0 24 24">' + _SQ.format("#0F2D50") + '<path fill="none" stroke="#69B3E7" stroke-width="2" stroke-linejoin="round" d="M5 7.5h14v9H5z"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="m5 8 7 5.5L19 8"/></svg>',
+    "yahoo": '<svg viewBox="0 0 24 24">' + _SQ.format("#6001D2") + '<path fill="#fff" d="M4.5 7.5h3.1l2.2 5.3 2.2-5.3h3l-4.6 10H7.3l1.3-2.8zM16.4 7.5h3.1l-2.3 6.2h-2.5zM14.6 15h2.6v2.5h-2.6z"/></svg>',
+    "aol": '<svg viewBox="0 0 24 24">' + _SQ.format("#111") + '<path fill="none" stroke="#fff" stroke-width="2.2" d="M5 16.5 7.8 8h.9l2.8 8.5M6 13.8h4.5"/><circle cx="14.6" cy="13.3" r="2.6" fill="none" stroke="#fff" stroke-width="2"/><path stroke="#fff" stroke-width="2" d="M19 8v8.5"/><circle cx="21.2" cy="16" r="1" fill="#39f"/></svg>',
+    "zoho": '<svg viewBox="0 0 24 24"><rect x="1.5" y="6" width="5" height="5" rx="1" fill="#E42527" transform="rotate(-8 4 8.5)"/><rect x="7" y="7" width="5" height="5" rx="1" fill="#089949" transform="rotate(8 9.5 9.5)"/>'
+            '<rect x="12.5" y="6" width="5" height="5" rx="1" fill="#226DB4" transform="rotate(-6 15 8.5)"/><rect x="17.5" y="7" width="5" height="5" rx="1" fill="#F9B21D" transform="rotate(6 20 9.5)"/>'
+            '<path fill="#555" d="M3 15h4.5v1.2l-3 3.2h3V21H2.6v-1.2l3-3.2H3zM10.5 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 1.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM14.5 15h1.6v2.2h2.3V15H20v6h-1.6v-2.3h-2.3V21h-1.6z"/></svg>',
+    "nextcloud": '<svg viewBox="0 0 24 24">' + _SQ.format("#0082C9") + '<g fill="none" stroke="#fff"><circle cx="12" cy="12" r="3.6" stroke-width="2.2"/><circle cx="5.6" cy="12" r="2" stroke-width="1.7"/><circle cx="18.4" cy="12" r="2" stroke-width="1.7"/></g></svg>',
+    "caldav": '<svg viewBox="0 0 24 24" fill="none" stroke="#6e6e73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></svg>',
+    "ics": '<svg viewBox="0 0 24 24" fill="none" stroke="#6e6e73" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>',
+    "booking": '<svg viewBox="0 0 24 24" fill="none" stroke="#6e6e73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4" stroke="#34c759" stroke-width="2"/></svg>',
+}
+_CALDAV_KEYS = {v[0]: k for k, v in engine.CALDAV_SERVERS.items()}
+_CALDAV_HOSTS = (("icloud.com", "icloud"), ("fastmail", "fastmail"), ("yahoo.com", "yahoo"), ("aol.com", "aol"), ("zoho.", "zoho"), ("nextcloud", "nextcloud"))
+
+
+def provider_key(acct):
+    """Which mark an account gets: google, outlook, ics, or the CalDAV service it was connected as (else by its server)."""
+    acct = acct or {}
+    kind = acct.get("provider")
+    if kind in ("google", "outlook", "ics"):
+        return kind
+    if kind != "caldav":
+        return ""
+    key = _CALDAV_KEYS.get(acct.get("service") or "")
+    if key and key != "other":
+        return key
+    host = urllib.parse.urlparse(acct.get("server") or "").netloc.lower()
+    return next((k for bit, k in _CALDAV_HOSTS if bit in host), "caldav")
+
+
+def icon(key, fallback=""):
+    """A provider's mark in a tile the size of the letter tiles; the letter tile when there's no mark."""
+    svg = ICONS.get("caldav" if key == "other" else key)
+    return f'<span class="tile logo" aria-hidden="true">{svg}</span>' if svg else tile(fallback or "?")
+
+
+def account_who(acct):
+    """The address an account signs in as, when CalSync knows it."""
+    acct = acct or {}
+    if acct.get("provider") == "outlook" and acct.get("email_from") != "signin":
+        return ""                   # an older guess at the address was a calendar owner's alias; wait for a sign-in
+    who = acct.get("email") or (acct.get("username") if acct.get("provider") == "caldav" else "") or ""
+    return who if "@" in who else ""
 
 
 def tile(name):
@@ -450,7 +533,8 @@ def dashboard(csrf, flash=None, preview=None):
         chips = "".join(f'<span class="chip">{esc(f)}</span>' for f in flags)
         skip = "".join(f'<label class="check"><input type="checkbox" name="skip" value="{esc(n)}"{" checked" if n in c.get("skip_sources", []) else ""}> Don\'t copy {esc(n)} here</label>'
                        for n in names if n != c["name"])
-        out.append(f'''<section class="cal"><details><summary>{tile(c.get("label") or c["name"])}<span class="who"><strong>{esc(c.get("label") or c["name"])}</strong><span class="soft">{esc(c["account"])}</span></span>
+        acct = accounts.get(c["account"])
+        out.append(f'''<section class="cal"><details><summary>{icon(provider_key(acct), c.get("label") or c["name"])}<span class="who"><strong>{esc(c.get("label") or c["name"])}</strong><span class="soft">{esc(account_who(acct) or c["account"])}</span></span>
 <span class="chips">{chips}</span><span class="more">Options</span></summary><div class="opts"><form method="post" action="/calendar/save"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="name" value="{esc(c["name"])}">
 <label class="check"><input type="checkbox" name="busy_only"{" checked" if c.get("busy_only") else ""}> Copies here only say Busy</label>
 <label class="check"><input type="checkbox" name="read_only"{" checked" if c.get("read_only") else ""}> Never write to this calendar</label>
@@ -497,10 +581,10 @@ def connect_body(csrf):
     rows = []
     for label, a in accounts.items():
         kind = a.get("service") or {"google": "Google", "outlook": "Microsoft", "caldav": "CalDAV", "ics": ".ics link"}.get(a["provider"], "")
-        rows.append(f'''<div class="row">{tile(label)}<div><b>{esc(label)}</b> <span class="soft">{kind}</span></div><div class="actions flat"><a class="button" href="/account?label={urllib.parse.quote(label)}">Choose calendars</a>
+        rows.append(f'''<div class="row">{icon(provider_key(a), label)}<div><b>{esc(label)}</b> <span class="soft">{esc(account_who(a) or kind)}</span></div><div class="actions flat"><a class="button" href="/account?label={urllib.parse.quote(label)}">Choose calendars</a>
 <form class="inline" method="post" action="/account/remove"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="label" value="{esc(label)}"><button class="plain">Sign out</button></form></div></div>''')
     existing = ('<h2>Signed in accounts</h2><section class="list">' + "".join(rows) + "</section>") if rows else ""
-    caldav = "".join(f'''<div class="row"><div><b>{"Another CalDAV server" if k == "other" else v[0]}</b></div><a class="button" href="/connect/caldav?p={k}">Connect</a></div>'''
+    caldav = "".join(f'''<div class="row">{icon(k)}<div><b>{"Another CalDAV server" if k == "other" else v[0]}</b></div><a class="button" href="/connect/caldav?p={k}">Connect</a></div>'''
                      for k, v in engine.CALDAV_SERVERS.items())
     one = {**oneclick("google"), **oneclick("microsoft")}
     sign = lambda k, name: (f'<a class="button" href="{esc(one[k])}" target="_blank" rel="noopener" data-oauth-wait="/connect/wait?flow={esc(one[k + "_state"])}">Sign in with {name}</a>'
@@ -510,11 +594,11 @@ def connect_body(csrf):
     advanced = ('<p class="soft adv"><a href="/connect/advanced">Advanced: use your own OAuth app</a></p>' if one.get("google") or one.get("microsoft")
                 else '<p class="soft adv">One-click sign-in works when you open CalSync on the computer it runs on. From here, use your own sign-in app. <a href="/connect/advanced">More</a></p>' if one.get("remote") else "")
     return f'''{existing}<h2>Connect an account</h2>
-<section class="list"><div class="row"><div><b>Google Calendar</b>{unverified if one.get("google") else ""}</div>{sign("google", "Google")}</div>
-<div class="row"><div><b>Outlook or Microsoft 365</b> <span class="soft">Work and school accounts too, unless your organisation blocks outside apps.</span></div>{sign("microsoft", "Microsoft")}</div>
+<section class="list"><div class="row">{icon("google")}<div><b>Google Calendar</b>{unverified if one.get("google") else ""}</div>{sign("google", "Google")}</div>
+<div class="row">{icon("outlook")}<div><b>Outlook or Microsoft 365</b> <span class="soft">Work and school accounts too, unless your organisation blocks outside apps.</span></div>{sign("microsoft", "Microsoft")}</div>
 {caldav}</section>{advanced}
-<section class="list"><div class="row long"><div><b>Published .ics link</b> <span class="soft">Read-only: its events are copied out, nothing is written back. For Proton Calendar, an Exchange server, or an organization that blocks outside apps.</span></div><a class="button" href="/connect/ics">Add link</a></div>
-<div class="row long"><div><b>Calendly, Cal.com or another booking app</b> <span class="soft">Nothing to add here. Connect the booking app to any calendar above. CalSync keeps that calendar showing your busy times from all the others.</span></div><a class="button plain" href="https://docs.getcalsync.app/booking-apps/">How it works</a></div></section>'''
+<section class="list"><div class="row long">{icon("ics")}<div><b>Published .ics link</b> <span class="soft">Read-only: its events are copied out, nothing is written back. For Proton Calendar, an Exchange server, or an organization that blocks outside apps.</span></div><a class="button" href="/connect/ics">Add link</a></div>
+<div class="row long">{icon("booking")}<div><b>Calendly, Cal.com or another booking app</b> <span class="soft">Nothing to add here. Connect the booking app to any calendar above. CalSync keeps that calendar showing your busy times from all the others.</span></div><a class="button plain" href="https://docs.getcalsync.app/booking-apps/">How it works</a></div></section>'''
 
 
 def oneclick(provider):
@@ -727,28 +811,6 @@ def _local(ev, tz):
     last = (e - D.timedelta(seconds=1)).date() if e > s else s.date()
     label = s.strftime("%I:%M %p").lstrip("0").replace(":00 ", " ")
     return s.date(), max(s.date(), last), label
-
-
-def quick_preview(csrf, plan, text, cal, back):
-    """The one-line preview, with whatever needs a yes: an overlap, guests who would get an invite."""
-    ev = plan["event"]
-    lines = [f'<p class="qline"><b>{esc(ev["title"])}</b> · {esc(ev["when"])} · on {esc(plan["calendar"])}</p>']
-    if ev.get("remind_minutes") is not None:
-        m = ev["remind_minutes"]
-        lines.append(f'<p class="soft">Reminder {esc(f"{m // 60} h" if m and m % 60 == 0 else f"{m} min")} before.</p>')
-    if plan["overlaps"]:
-        lines.append('<p class="warn"><b>This overlaps ' + "; ".join(f'{esc(o["title"])}, {esc(o["when"])} ({esc(o["calendar"])})' for o in plan["overlaps"]) + ".</b></p>")
-    if plan.get("unread"):
-        lines.append(f'<p class="soft">Couldn&#x27;t check {esc(", ".join(plan["unread"]))} for overlaps just now.</p>')
-    invite = ""
-    if ev.get("guests"):
-        lines.append('<p>Invites will be emailed to: <b>' + esc(", ".join(ev["guests"])) + '</b></p>')
-        invite = '<label class="check"><input type="checkbox" name="send_invites" value="1" required> Send the invites to these people</label>'
-    go = "Book anyway" if plan["overlaps"] else "Add it"
-    return (f'<section class="qpre">{"".join(lines)}<form method="post" action="/quick/add"><input type="hidden" name="csrf" value="{csrf}">'
-            f'<input type="hidden" name="text" value="{esc(text)}"><input type="hidden" name="calendar" value="{esc(cal)}"><input type="hidden" name="back" value="{esc(back)}">'
-            f'<input type="hidden" name="book_anyway" value="{"1" if plan["overlaps"] else ""}">{invite}'
-            f'<div class="actions"><button{" class=danger" if plan["overlaps"] else ""}>{go}</button><a class="button plain" href="{esc(back)}">Cancel</a></div></form></section>')
 
 
 def short_error(e):
@@ -1100,10 +1162,14 @@ def chip_link(item, day, timed_class=""):
                 + (f' data-href="{esc(item["href"])}"' if item.get("href") else ""))
     tip = f'{item["who"]}{" (copy)" if item["copy"] else ""}{" (skipped)" if item["gone"] else ""}'
     grip = '<span class="rs" aria-hidden="true"></span>' if data else ""
+    words = [item["what"], item["when"], item["who"]]
+    if item["what"] != "Busy" or not item["copy"]:          # a private event's copy shows nothing more
+        words += [item.get("location") or "", (item.get("description") or "")[:300]]
+    data += f' data-find="{esc(" ".join(w for w in words if w).lower())}"'
     return (f'<div class="{cls}"{data} title="{esc(tip)}"><a class="evl" href="{esc(event_link(item, day))}"><span class="t">{esc(item["when"])}</span>{esc(item["what"])}</a>{grip}</div>')
 
 
-def calendar_page(csrf, q, flash=None, quick=None):
+def calendar_page(csrf, q, flash=None):
     D = engine.dt
     cfg = engine.load_json(engine.CONFIG, {"calendars": []})
     cals = cfg["calendars"]
@@ -1137,13 +1203,20 @@ def calendar_page(csrf, q, flash=None, quick=None):
     step = (f'<a href="{esc(link(d=back.isoformat()))}" aria-label="Earlier" data-prev>&lsaquo;</a><a href="{esc(link(d=today.isoformat()))}" data-today>Today</a>'
             f'<a href="{esc(link(d=fwd.isoformat()))}" aria-label="Later" data-next>&rsaquo;</a>')
     new_at = "/event/new?" + urllib.parse.urlencode({"d": anchor.isoformat(), "cal": show})
-    search = f'<form method="get" action="/search" role="search"><label for="search" class="vh">Search</label><input type="search" id="search" name="q" placeholder="Search" maxlength="200"></form>'
+    search = ('<form method="get" action="/search" role="search"><label for="search" class="vh">Search, or press /</label>'
+              '<input type="search" id="search" name="q" placeholder="Search" maxlength="200" autocomplete="off" aria-describedby="found"></form>')
     legend = [f'<a href="{esc(link(show=""))}"{" aria-current=page" if not show else ""}>Everything</a>']
     legend += [f'<a class="{colour[n]}" href="{esc(link(show=n))}"{" aria-current=page" if show == n else ""}><span class="dot"></span>{esc(label[n])}</a>' for n in names]
     toggle = lambda key, text: (f'<form method="post" action="/calendar/prefs">{hidden_csrf(csrf)}<input type="hidden" name="pref" value="{key}"><input type="hidden" name="back" value="{esc(link())}">'
                                 f'<button aria-pressed="{"true" if prefs[key] else "false"}">{text}</button></form>')
     toggles = (f'<div class="toggles">{toggle("hide_copies", "Hide copies")}{toggle("hide_weekends", "Hide weekends")}{toggle("week_numbers", "Week numbers")}'
-               f'<a class="button plain" href="{esc(new_at)}" data-new>New event</a><button class="plain" data-print hidden>Print</button></div>')
+               f'<button class="plain" data-print hidden>Print</button></div>')
+    on = bool(show) + prefs["hide_copies"] + prefs["hide_weekends"]       # what hides events; week numbers only adds
+    count = f' <span class="fcount" aria-hidden="true">{on}</span><span class="vh">, {on} on</span>' if on else ""
+    filt = (f'<details class="filter"><summary>Filter{count}</summary><div class="fpop">'
+            f'<h2 id="fcal">Calendars</h2><div class="legend" role="group" aria-labelledby="fcal">{"".join(legend)}</div>'
+            f'<h2>Show</h2>{toggles}</div></details>')
+    add = f'<a class="addev" href="{esc(new_at)}" data-new aria-label="New event" title="New event (N)">+</a>'
     if view == "month":
         grid = month_grid(days, per_day, anchor, today, prefs, link)
     else:
@@ -1155,16 +1228,6 @@ def calendar_page(csrf, q, flash=None, quick=None):
         explain = "Your own events from every calendar, one colour each. Once synced, every calendar CalSync writes to holds all of these. "
     bad = "".join(f"<li>{esc(p)}</li>" for p in problems)
     bad = f'<section class="bad"><p>Some calendars couldn\'t be read just now:</p><ul>{bad}</ul></section>' if bad else ""
-    writable = engine.writable_calendars(cfg)
-    try:
-        main = engine.main_calendar(cfg)["name"] if writable else None
-    except SystemExit:
-        main = None
-    pick = q.get("cal", [main or ""])[0]
-    opts = "".join(f'<option value="{esc(c["name"])}"{" selected" if c["name"] == pick else ""}>{esc(c.get("label") or c["name"])}</option>' for c in writable)
-    adder = (f'''<form class="quick" method="post" action="/quick" autocomplete="off">{hidden_csrf(csrf)}<input type="hidden" name="back" value="{esc(link())}">
-<label for="qa" class="vh">Add an event</label><input type="text" id="qa" name="text" required maxlength="300" value="{esc(q.get("text", [""])[0])}" placeholder="Breakfast with friends tomorrow 9am for 2 hours">
-<select name="calendar" aria-label="Add it to">{opts}</select><button>Preview</button></form>''' if writable else "")
     skips = engine.skipped(cfg)
     gone = [x for x in cfg.get("skips", []) if x["key"] in skips]
     skipped_list = ('<h2>Skipped</h2><section class="list">' + "".join(
@@ -1174,8 +1237,8 @@ def calendar_page(csrf, q, flash=None, quick=None):
     tz2 = f" and {esc(prefs['tz2'])}" if prefs["tz2"] and view != "month" else ""
     keys = ('<p class="keys noprint" id="keys" hidden><kbd>D</kbd> day · <kbd>W</kbd> week · <kbd>M</kbd> month · <kbd>T</kbd> today · <kbd>J</kbd>/<kbd>K</kbd> next and back · '
             '<kbd>N</kbd> new event · <kbd>/</kbd> search · <kbd>P</kbd> print · <kbd>Esc</kbd> close</p>')
-    body = f'''<div class="calbar" data-cal-page><h1>Calendar</h1><div class="tools">{search}<nav class="seg" aria-label="View">{seg}</nav><span class="step">{step}</span></div></div>
-{zone_notice()}{adder}{quick or ""}{undo_toast(csrf, q)}<p class="range">{esc(title)}</p><div class="legend" role="group" aria-label="Calendars">{"".join(legend)}</div>{toggles}{bad}
+    body = f'''<div class="calbar" data-cal-page><h1>Calendar</h1><div class="tools">{search}<nav class="seg" aria-label="View">{seg}</nav><span class="step">{step}</span>{filt}{add}</div></div>
+{zone_notice()}{undo_toast(csrf, q)}<p class="range">{esc(title)}<span class="vh" id="found" role="status"></span></p>{bad}
 {grid}
 <p class="calnote">{explain}Open an event to see it, change it, answer it, or skip copying it. Drag one to move it; drag its bottom edge to make it longer. Click or drag across an empty time to add one there. Times are in {esc(engine.tz_name())}{tz2}. Press <kbd>?</kbd> for keys. Read a moment ago; <a href="{esc(link(fresh="1"))}">refresh</a>.</p>{keys}{skipped_list}'''
     return page("Calendar", body, True, flash, at="/calendar", wide=True)
@@ -1934,31 +1997,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.redirect("/?m=paused")
         if url == "/run":
             return self.redirect("/?m=" + ("running" if run_in_background(force=bool(get("force")), trigger="manual") else "busy"))
-        if url == "/quick":
-            text, cal, back = get("text").strip(), get("calendar"), back_to(get("back"))
-            q = dict(urllib.parse.parse_qs(urllib.parse.urlparse(back).query), text=[text], cal=[cal])
-            ev, why = engine.quick_plan(text)
-            if not ev:
-                return self.send(200, calendar_page(csrf, q, f"Couldn't read that: {why}."))
-            target = next((c for c in engine.writable_calendars() if c["name"] == cal), None)
-            if not target:
-                return self.send(200, calendar_page(csrf, q, "Pick a calendar to add it to."))
-            if ev["guests"] and not isinstance(engine.make_adapter(target), engine.GoogleCalendar):
-                return self.send(200, calendar_page(csrf, q, "Invites go out from a Google calendar. Pick one, or leave the addresses out."))
-            overlaps, unread = engine.busy_overlaps(ev)
-            plan = {"event": ev, "calendar": target.get("label") or target["name"], "overlaps": overlaps, "unread": unread}
-            return self.send(200, calendar_page(csrf, q, None, quick_preview(csrf, plan, text, cal, back)))
-        if url == "/quick/add":
-            back = back_to(get("back"))
-            r = engine.quick_add(get("text"), get("calendar"), confirm_overlap=bool(get("book_anyway")), confirm_guests=bool(get("send_invites")))
-            q = dict(urllib.parse.parse_qs(urllib.parse.urlparse(back).query), text=[get("text")], cal=[get("calendar")])
-            if r["status"] == "invalid":
-                return self.send(200, calendar_page(csrf, q, f"Not added: {r['why']}."))
-            if r["status"] == "confirm":        # something changed since the preview: show it again
-                return self.send(200, calendar_page(csrf, q, None, quick_preview(csrf, r, get("text"), get("calendar"), back)))
-            with state_lock:
-                CAL_CACHE.clear()
-            return self.redirect(with_flash(back, "quick" if r.get("synced") else "quicklater"))
         if url in ("/skip", "/unskip"):
             back = back_to(get("back"))
             if url == "/skip":
@@ -2207,8 +2245,6 @@ def with_flash(path, key):
 FLASHES = {"saved": "Saved.", "added": "Added. Preview to see what will change.", "removed": "Stopped syncing that calendar. Its copies on other calendars go away on the next run.",
            "busy": "A sync is already going. Try again in a moment.", "started": "Syncing started.", "paused": "Paused. Nothing changes until you start it again.",
            "running": "Sync started.", "signedout": "Signed out of that account.",
-           "quick": "Added and synced. A booking page reading your calendars sees that time as busy now.",
-           "quicklater": "Added. It reaches your other calendars at the next sync.",
            "skipped": "Skipped. Its copies are being removed, so the time opens on your other calendars.",
            "skippedlater": "Skipped. Its copies go at the next sync.",
            "unskipped": "Copying it again.", "unskippedlater": "It's copied again at the next sync.",

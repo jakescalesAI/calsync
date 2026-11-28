@@ -87,6 +87,7 @@ PAST_DAYS, FUTURE_DAYS = 0, 120  # the default sync window: events that already 
 GOOGLE_REDIRECT = "http://127.0.0.1:8765/"
 GOOGLE_SCOPES = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly"
 MS_SCOPES = "offline_access Calendars.ReadWrite"
+MS_SIGNIN_SCOPES = MS_SCOPES + " openid email"     # only when signing in, for the address in the id_token; refreshes ask for MS_SCOPES
 NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}")
 
 
@@ -1757,6 +1758,62 @@ def _save_account(label, data):
         save_json(os.path.join(SECRETS, "accounts.json"), a)
 
 
+def _address(found):
+    return found.strip().lower() if isinstance(found, str) and _EMAIL.fullmatch(found.strip()) else None
+
+
+def fetch_email(provider, token):
+    """A Google account's address, read with the calendar scopes it already has (its primary calendar is named by it,
+    so no profile scope, and Google's verification stays on the same scopes). -> the address, or None."""
+    if provider != "google":
+        return None
+    try:
+        r = http("GET", "https://www.googleapis.com/calendar/v3/users/me/calendarList/primary", token)
+        return _address(r.get("id") or r.get("summary"))
+    except Exception:
+        return None
+
+
+def id_token_email(id_token):
+    """A Microsoft account's address from the id_token its sign-in returned (openid email): the email claim, else
+    preferred_username. It came straight from Microsoft's token endpoint over https, so it is read, not verified."""
+    try:
+        part = id_token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+    except Exception:
+        return None
+    return _address(claims.get("email")) or _address(claims.get("preferred_username"))
+
+
+def remember_email(label, email):
+    """Store an account's address beside its sign-in, so the page can show which account it is."""
+    if not email:
+        return
+    with file_lock("accounts.lock"):
+        a = _accounts()
+        if label in a and (a[label].get("email"), a[label].get("email_from")) != (email, "signin"):
+            a[label].update(email=email, email_from="signin")
+            save_json(os.path.join(SECRETS, "accounts.json"), a)
+
+
+def backfill_emails(adapters):
+    """Google accounts signed in before CalSync kept the address get it on their next sync, with the token the sync
+    used. Microsoft's only comes with a sign-in, so those wait for the next one; an address read some other way
+    earlier (a calendar owner's alias) is dropped."""
+    with file_lock("accounts.lock"):
+        a = _accounts()
+        stale = [k for k, v in a.items() if v.get("provider") == "outlook" and v.get("email") and v.get("email_from") != "signin"]
+        for k in stale:
+            a[k].pop("email")
+        if stale:
+            save_json(os.path.join(SECRETS, "accounts.json"), a)
+    known = _accounts()
+    for ad in adapters.values():
+        if isinstance(ad, GoogleCalendar) and ad._token and not (known.get(ad.account) or {"email": 1}).get("email"):
+            remember_email(ad.account, fetch_email("google", ad._token))
+            known[ad.account]["email"] = "asked"        # once per account per run
+
+
 def remove_account(label):
     with file_lock("accounts.lock"):
         a = _accounts()
@@ -1799,7 +1856,7 @@ OAUTH = {
                "scope": GOOGLE_SCOPES, "host": "127.0.0.1", "path": "/oauth/google"},
     "microsoft": {"authorize": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
                   "token": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-                  "scope": MS_SCOPES, "host": "localhost", "path": ""},
+                  "scope": MS_SIGNIN_SCOPES, "host": "localhost", "path": ""},
     # The CalSync Entra app registers exactly "http://localhost": Microsoft lets the port vary for localhost but not the
     # path, so the redirect is http://localhost:PORT and the browser comes back to "/" (the page sends it on by its state).
 }
@@ -1878,7 +1935,7 @@ def oauth_finish(provider, code, verifier, redirect, label=None):
     if provider == "google":
         form["client_secret"] = app["client_secret"]
     else:
-        form["scope"] = MS_SCOPES
+        form["scope"] = MS_SIGNIN_SCOPES
     try:
         r = http("POST", OAUTH[provider]["token"], form=form)
     except RuntimeError as e:
@@ -1890,6 +1947,7 @@ def oauth_finish(provider, code, verifier, redirect, label=None):
     label = label or next_label(provider)
     _save_account(label, {"provider": "google" if provider == "google" else "outlook", "app": "calsync", "refresh_token": r["refresh_token"],
                           **({"tenant": "common"} if provider == "microsoft" else {})})
+    remember_email(label, fetch_email("google", r.get("access_token")) if provider == "google" else id_token_email(r.get("id_token")))
     return label
 
 
@@ -1984,13 +2042,14 @@ def google_finish(label, code, redirect):
     if "refresh_token" not in r:
         return "Google returned no refresh token; remove the app at myaccount.google.com/permissions and try again."
     _save_account(label, {"provider": "google", "refresh_token": r["refresh_token"]})
+    remember_email(label, fetch_email("google", r.get("access_token")))
     return None
 
 
 def microsoft_device_start(tenant="common"):
     c = _client("microsoft")
     return http("POST", f"https://login.microsoftonline.com/{tenant}/oauth2/v2.0/devicecode",
-                form={"client_id": c["client_id"], "scope": MS_SCOPES})
+                form={"client_id": c["client_id"], "scope": MS_SIGNIN_SCOPES})
 
 
 def microsoft_device_poll(label, device_code, tenant="common"):
@@ -2005,6 +2064,7 @@ def microsoft_device_poll(label, device_code, tenant="common"):
             return False
         raise
     _save_account(label, {"provider": "outlook", "tenant": tenant, "refresh_token": t["refresh_token"]})
+    remember_email(label, id_token_email(t.get("id_token")))
     return True
 
 
@@ -2638,6 +2698,11 @@ def run_once(dry_run=False, force=False, log=print, decisions=None, pair=None, r
                     qa_errors = 1
                     note(f"! quick-add: {e}")
             s = sync(cals, adapters, dry_run=dry_run, force=force, log=note, cfg=cfg, decisions=decisions, pair=pair, refresh=refresh)
+            if not dry_run:
+                try:
+                    backfill_emails(adapters)
+                except Exception as e:      # only a label on the page; never a reason for a run to fail
+                    log(f"(couldn't read an account's address: {e})")
             s["errors"] += qa_errors
             s["quick_added"] = added
             ag = cfg.get("agenda")

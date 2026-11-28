@@ -77,9 +77,9 @@
 </ul>
 <h2 id="quick">Quick add, overlaps and skipping</h2>
 <ul>
-<li><strong>Quick add.</strong> Type plain words on the Calendar tab, like <code>breakfast with friends tomorrow 9am for 2 hours</code>. You see a one-line preview first. After you add it, CalSync syncs right away.</li>
-<li><strong>Guests and reminders.</strong> Email addresses become guests, who get a normal invite from your Google calendar only after you tick Send the invites. <code>remind me 1h before</code> sets a reminder.</li>
-<li><strong>Overlaps.</strong> If the time is already busy, the preview names what it overlaps, and the button says Book anyway.</li>
+<li><strong>Quick add.</strong> From the command line, plain words: <code>calsync new breakfast with friends tomorrow 9am for 2 hours</code>. Add <code>--check</code> to see how it reads without adding it. After you add it, CalSync syncs right away. On the Calendar tab, use <strong>+</strong>.</li>
+<li><strong>Guests and reminders.</strong> <code>calsync new</code> adds the event as you typed it, on the calendar above. It invites nobody and sets no reminder. For guests, use <strong>+</strong> on the Calendar tab.</li>
+<li><strong>Overlaps.</strong> <code>calsync new</code> doesn't check whether the time is already busy. Run it with <code>--check</code> first to see the day and time it read.</li>
 <li><strong>Skip copying this one.</strong> Open an event and skip it, for example a class that's cancelled. Its copies go, so the time opens on your other calendars. The original stays where it is. Skipped events are listed below the calendar with Undo.</li>
 </ul>
 <h2 id="forgot">No password</h2>

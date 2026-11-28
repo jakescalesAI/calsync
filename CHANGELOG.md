@@ -33,6 +33,17 @@ and versions follow [Semantic Versioning](https://semver.org/).
   how to go on) and at most 100 people can sign in with it.
 
 ### Changed
+- Sync page: each account and calendar shows its provider's mark (Google, Microsoft, iCloud, Fastmail, Yahoo, AOL,
+  Zoho, Nextcloud, other CalDAV, .ics link, booking apps), drawn in the page with no outside requests. Signed-in
+  accounts show their address. Google's comes from its primary calendar, on the scopes it already has, and accounts
+  signed in earlier get it on their next sync. Microsoft's comes from the sign-in itself (`openid email`, asked only
+  when signing in), so an account signed in earlier shows it after its next sign-in.
+- The Calendar tab's quick-add routes (`/quick`, `/quick/add`) are gone with the box; `calsync new` is quick add.
+- Calendar tab header: one row with Search, Day/Week/Month, ‹ Today ›, a Filter menu (calendars, Hide copies, Hide
+  weekends, Week numbers, Print, with a count when something is hidden) and a + button for a new event. Search lights
+  up matching events in view as you type; Enter still searches everything. The quick-add box is gone from the page;
+  `calsync new` still takes plain words. The page asks for its stylesheet and script by hash, so a change shows
+  without a hard refresh.
 - No page password. CalSync opens straight to the app: no first-run password, sign-in page, recovery code or
   `calsync reset-password`. It stays yours by being local: it listens on 127.0.0.1, answers only to localhost or
   127.0.0.1 with its own port (against DNS rebinding), takes a change only with this page's Origin or Referer and a form

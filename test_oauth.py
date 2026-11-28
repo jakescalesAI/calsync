@@ -64,7 +64,7 @@ class EngineTests(unittest.TestCase):
         self.assertNotIn(g["verifier"], g["url"])
         m = calsync.oauth_start("microsoft", calsync.loopback_redirect("microsoft", 8495))
         q = urllib.parse.parse_qs(urllib.parse.urlparse(m["url"]).query)
-        self.assertEqual((q["redirect_uri"][0], q["scope"][0]), ("http://localhost:8495", "offline_access Calendars.ReadWrite"))
+        self.assertEqual((q["redirect_uri"][0], q["scope"][0]), ("http://localhost:8495", "offline_access Calendars.ReadWrite openid email"))   # openid email: the address, at sign-in only
         self.assertTrue(m["url"].startswith("https://login.microsoftonline.com/common/oauth2/v2.0/authorize?"))
 
     def test_finishing_sends_the_verifier_and_stores_a_built_in_account(self):
@@ -77,6 +77,52 @@ class EngineTests(unittest.TestCase):
         self.assertEqual((form["code_verifier"], form["code"], form["grant_type"]), ("the-verifier", "the-code", "authorization_code"))
         self.assertEqual((label, again), ("google", "google-2"))
         self.assertEqual(calsync._accounts()["google"], {"provider": "google", "app": "calsync", "refresh_token": "r-123"})
+
+    def test_the_account_address_is_kept_at_sign_in(self):
+        import base64
+        jwt = lambda claims: "h." + base64.urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip("=") + ".sig"
+        calls = []
+
+        def api(method, url, token=None, body=None, form=None, headers=None):
+            calls.append((url, token, dict(form or {})))
+            if "googleapis.com/token" in url:
+                return {"access_token": "at", "refresh_token": "r-1"}
+            if "login.microsoftonline.com" in url:
+                return {"access_token": "mt", "refresh_token": "r-2", "id_token": jwt({"preferred_username": "Sam@Outlook.com", "name": "Sam"})}
+            if "googleapis.com/calendar/v3/users/me/calendarList/primary" in url:
+                return {"id": "Sam@Gmail.com", "summary": "Sam@Gmail.com"}
+            raise AssertionError(url)
+        with mock.patch.object(calsync, "http", api):
+            g = calsync.oauth_finish("google", "c", "v", "http://127.0.0.1:8484/oauth/google")
+            m = calsync.oauth_finish("microsoft", "c", "v", "http://localhost:8495")
+        acc = calsync._accounts()
+        self.assertEqual((acc[g]["email"], acc[m]["email"], acc[m]["email_from"]), ("sam@gmail.com", "sam@outlook.com", "signin"))
+        self.assertIn(("https://www.googleapis.com/calendar/v3/users/me/calendarList/primary", "at", {}), calls)   # Google: its own scopes
+        self.assertEqual(next(f for u, _, f in calls if "microsoftonline" in u)["scope"], "offline_access Calendars.ReadWrite openid email")
+        self.assertFalse([u for u, _, _ in calls if "graph.microsoft.com" in u])       # never the calendars' owner alias
+        self.assertEqual(calsync.id_token_email(jwt({"email": "a@b.co", "preferred_username": "x@y.co"})), "a@b.co")
+        for bad in (None, "garbage", jwt({"preferred_username": "+15551234"}), jwt({})):
+            self.assertIsNone(calsync.id_token_email(bad))
+        with mock.patch.object(calsync, "http", side_effect=RuntimeError("403")):
+            self.assertIsNone(calsync.fetch_email("google", "t"))
+
+    def test_older_accounts_get_their_address_on_the_next_sync_but_microsoft_waits_for_a_sign_in(self):
+        calsync._save_account("old", {"provider": "google", "app": "calsync", "refresh_token": "r"})
+        calsync._save_account("ms", {"provider": "outlook", "app": "calsync", "refresh_token": "r", "email": "outlook_5e9b@outlook.com"})
+        ad = calsync.GoogleCalendar("old", "primary")
+        ms = calsync.OutlookCalendar("ms", "x")
+        ad._token = ms._token = "tok"
+        with mock.patch.object(calsync, "http", return_value={"id": "old@gmail.com"}) as api:
+            calsync.backfill_emails({"a": ad, "b": ms, "c": calsync.GoogleCalendar("old", "other")})
+            calsync.backfill_emails({"a": ad})                      # already known: not asked again
+        self.assertEqual(calsync._accounts()["old"]["email"], "old@gmail.com")
+        self.assertNotIn("email", calsync._accounts()["ms"])        # the alias an earlier build stored is dropped
+        self.assertEqual(api.call_count, 1)
+        self.assertEqual(calsync_web.account_who({"provider": "outlook", "email": "outlook_5e9b@outlook.com"}), "")
+        self.assertEqual(calsync_web.account_who({"provider": "outlook", "email": "sam@outlook.com", "email_from": "signin"}), "sam@outlook.com")
+        with mock.patch.object(calsync, "http", TokenServer()) as t:     # a refresh still asks for the calendar scopes only
+            calsync.microsoft_access_token("ms")
+        self.assertEqual(t.forms[0][1]["scope"], "offline_access Calendars.ReadWrite")
 
     def test_microsoft_sends_no_secret(self):
         tokens = TokenServer()
