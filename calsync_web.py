@@ -176,7 +176,7 @@ h2.big{margin:40px 0 12px;padding:0;color:var(--text);font:700 26px/1.15 var(--d
 .adv{margin:-4px 0 12px;padding:0 20px;font-size:14px}section.warn{background:var(--bad-bg);color:var(--text)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.quick input[type=text]{flex:1 1 320px;width:auto}.quick select{flex:0 1 180px;width:auto}
-.qpre{margin:10px 0 4px;box-shadow:0 0 0 1px var(--line)}.qline{font-size:17px}.warn{padding:10px 14px;border-radius:12px;background:var(--bad-bg);color:var(--bad)}
+.warn{padding:10px 14px;border-radius:12px;background:var(--bad-bg);color:var(--bad)}
 .evd{margin:0 0 4px}.evd>summary{display:block;margin:0;padding:4px 6px 4px 8px;border-radius:6px;list-style:none;cursor:pointer}.evd>summary::-webkit-details-marker{display:none}.evd>summary:hover{background:color-mix(in srgb,var(--k) 22%,#fff)}
 .evd[open]>summary{border-radius:6px 6px 0 0}.evm{padding:8px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;background:#fff;font-size:12px}.evm p{margin:0 0 6px}.evm button{min-height:30px;padding:4px 12px;font-size:13px}
 .ev.gone{opacity:.5;text-decoration:line-through}
@@ -481,6 +481,8 @@ def icon(key, fallback=""):
 def account_who(acct):
     """The address an account signs in as, when CalSync knows it."""
     acct = acct or {}
+    if acct.get("provider") == "outlook" and acct.get("email_from") != "signin":
+        return ""                   # an older guess at the address was a calendar owner's alias; wait for a sign-in
     who = acct.get("email") or (acct.get("username") if acct.get("provider") == "caldav" else "") or ""
     return who if "@" in who else ""
 
@@ -809,28 +811,6 @@ def _local(ev, tz):
     last = (e - D.timedelta(seconds=1)).date() if e > s else s.date()
     label = s.strftime("%I:%M %p").lstrip("0").replace(":00 ", " ")
     return s.date(), max(s.date(), last), label
-
-
-def quick_preview(csrf, plan, text, cal, back):
-    """The one-line preview, with whatever needs a yes: an overlap, guests who would get an invite."""
-    ev = plan["event"]
-    lines = [f'<p class="qline"><b>{esc(ev["title"])}</b> · {esc(ev["when"])} · on {esc(plan["calendar"])}</p>']
-    if ev.get("remind_minutes") is not None:
-        m = ev["remind_minutes"]
-        lines.append(f'<p class="soft">Reminder {esc(f"{m // 60} h" if m and m % 60 == 0 else f"{m} min")} before.</p>')
-    if plan["overlaps"]:
-        lines.append('<p class="warn"><b>This overlaps ' + "; ".join(f'{esc(o["title"])}, {esc(o["when"])} ({esc(o["calendar"])})' for o in plan["overlaps"]) + ".</b></p>")
-    if plan.get("unread"):
-        lines.append(f'<p class="soft">Couldn&#x27;t check {esc(", ".join(plan["unread"]))} for overlaps just now.</p>')
-    invite = ""
-    if ev.get("guests"):
-        lines.append('<p>Invites will be emailed to: <b>' + esc(", ".join(ev["guests"])) + '</b></p>')
-        invite = '<label class="check"><input type="checkbox" name="send_invites" value="1" required> Send the invites to these people</label>'
-    go = "Book anyway" if plan["overlaps"] else "Add it"
-    return (f'<section class="qpre">{"".join(lines)}<form method="post" action="/quick/add"><input type="hidden" name="csrf" value="{csrf}">'
-            f'<input type="hidden" name="text" value="{esc(text)}"><input type="hidden" name="calendar" value="{esc(cal)}"><input type="hidden" name="back" value="{esc(back)}">'
-            f'<input type="hidden" name="book_anyway" value="{"1" if plan["overlaps"] else ""}">{invite}'
-            f'<div class="actions"><button{" class=danger" if plan["overlaps"] else ""}>{go}</button><a class="button plain" href="{esc(back)}">Cancel</a></div></form></section>')
 
 
 def short_error(e):
@@ -1189,7 +1169,7 @@ def chip_link(item, day, timed_class=""):
     return (f'<div class="{cls}"{data} title="{esc(tip)}"><a class="evl" href="{esc(event_link(item, day))}"><span class="t">{esc(item["when"])}</span>{esc(item["what"])}</a>{grip}</div>')
 
 
-def calendar_page(csrf, q, flash=None, quick=None):
+def calendar_page(csrf, q, flash=None):
     D = engine.dt
     cfg = engine.load_json(engine.CONFIG, {"calendars": []})
     cals = cfg["calendars"]
@@ -1258,7 +1238,7 @@ def calendar_page(csrf, q, flash=None, quick=None):
     keys = ('<p class="keys noprint" id="keys" hidden><kbd>D</kbd> day · <kbd>W</kbd> week · <kbd>M</kbd> month · <kbd>T</kbd> today · <kbd>J</kbd>/<kbd>K</kbd> next and back · '
             '<kbd>N</kbd> new event · <kbd>/</kbd> search · <kbd>P</kbd> print · <kbd>Esc</kbd> close</p>')
     body = f'''<div class="calbar" data-cal-page><h1>Calendar</h1><div class="tools">{search}<nav class="seg" aria-label="View">{seg}</nav><span class="step">{step}</span>{filt}{add}</div></div>
-{zone_notice()}{quick or ""}{undo_toast(csrf, q)}<p class="range">{esc(title)}<span class="vh" id="found" role="status"></span></p>{bad}
+{zone_notice()}{undo_toast(csrf, q)}<p class="range">{esc(title)}<span class="vh" id="found" role="status"></span></p>{bad}
 {grid}
 <p class="calnote">{explain}Open an event to see it, change it, answer it, or skip copying it. Drag one to move it; drag its bottom edge to make it longer. Click or drag across an empty time to add one there. Times are in {esc(engine.tz_name())}{tz2}. Press <kbd>?</kbd> for keys. Read a moment ago; <a href="{esc(link(fresh="1"))}">refresh</a>.</p>{keys}{skipped_list}'''
     return page("Calendar", body, True, flash, at="/calendar", wide=True)
@@ -2017,31 +1997,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.redirect("/?m=paused")
         if url == "/run":
             return self.redirect("/?m=" + ("running" if run_in_background(force=bool(get("force")), trigger="manual") else "busy"))
-        if url == "/quick":
-            text, cal, back = get("text").strip(), get("calendar"), back_to(get("back"))
-            q = dict(urllib.parse.parse_qs(urllib.parse.urlparse(back).query), text=[text], cal=[cal])
-            ev, why = engine.quick_plan(text)
-            if not ev:
-                return self.send(200, calendar_page(csrf, q, f"Couldn't read that: {why}."))
-            target = next((c for c in engine.writable_calendars() if c["name"] == cal), None)
-            if not target:
-                return self.send(200, calendar_page(csrf, q, "Pick a calendar to add it to."))
-            if ev["guests"] and not isinstance(engine.make_adapter(target), engine.GoogleCalendar):
-                return self.send(200, calendar_page(csrf, q, "Invites go out from a Google calendar. Pick one, or leave the addresses out."))
-            overlaps, unread = engine.busy_overlaps(ev)
-            plan = {"event": ev, "calendar": target.get("label") or target["name"], "overlaps": overlaps, "unread": unread}
-            return self.send(200, calendar_page(csrf, q, None, quick_preview(csrf, plan, text, cal, back)))
-        if url == "/quick/add":
-            back = back_to(get("back"))
-            r = engine.quick_add(get("text"), get("calendar"), confirm_overlap=bool(get("book_anyway")), confirm_guests=bool(get("send_invites")))
-            q = dict(urllib.parse.parse_qs(urllib.parse.urlparse(back).query), text=[get("text")], cal=[get("calendar")])
-            if r["status"] == "invalid":
-                return self.send(200, calendar_page(csrf, q, f"Not added: {r['why']}."))
-            if r["status"] == "confirm":        # something changed since the preview: show it again
-                return self.send(200, calendar_page(csrf, q, None, quick_preview(csrf, r, get("text"), get("calendar"), back)))
-            with state_lock:
-                CAL_CACHE.clear()
-            return self.redirect(with_flash(back, "quick" if r.get("synced") else "quicklater"))
         if url in ("/skip", "/unskip"):
             back = back_to(get("back"))
             if url == "/skip":
@@ -2290,8 +2245,6 @@ def with_flash(path, key):
 FLASHES = {"saved": "Saved.", "added": "Added. Preview to see what will change.", "removed": "Stopped syncing that calendar. Its copies on other calendars go away on the next run.",
            "busy": "A sync is already going. Try again in a moment.", "started": "Syncing started.", "paused": "Paused. Nothing changes until you start it again.",
            "running": "Sync started.", "signedout": "Signed out of that account.",
-           "quick": "Added and synced. A booking page reading your calendars sees that time as busy now.",
-           "quicklater": "Added. It reaches your other calendars at the next sync.",
            "skipped": "Skipped. Its copies are being removed, so the time opens on your other calendars.",
            "skippedlater": "Skipped. Its copies go at the next sync.",
            "unskipped": "Copying it again.", "unskippedlater": "It's copied again at the next sync.",

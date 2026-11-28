@@ -35,8 +35,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ### Changed
 - Sync page: each account and calendar shows its provider's mark (Google, Microsoft, iCloud, Fastmail, Yahoo, AOL,
   Zoho, Nextcloud, other CalDAV, .ics link, booking apps), drawn in the page with no outside requests. Signed-in
-  accounts show their address: Google's from its primary calendar, Microsoft's from its calendars' owner, so no new
-  permission is asked. Accounts signed in earlier get it on their next sync.
+  accounts show their address. Google's comes from its primary calendar, on the scopes it already has, and accounts
+  signed in earlier get it on their next sync. Microsoft's comes from the sign-in itself (`openid email`, asked only
+  when signing in), so an account signed in earlier shows it after its next sign-in.
+- The Calendar tab's quick-add routes (`/quick`, `/quick/add`) are gone with the box; `calsync new` is quick add.
 - Calendar tab header: one row with Search, Day/Week/Month, ‹ Today ›, a Filter menu (calendars, Hide copies, Hide
   weekends, Week numbers, Print, with a count when something is hidden) and a + button for a new event. Search lights
   up matching events in view as you type; Enter still searches everything. The quick-add box is gone from the page;

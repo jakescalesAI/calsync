@@ -87,6 +87,7 @@ PAST_DAYS, FUTURE_DAYS = 0, 120  # the default sync window: events that already 
 GOOGLE_REDIRECT = "http://127.0.0.1:8765/"
 GOOGLE_SCOPES = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly"
 MS_SCOPES = "offline_access Calendars.ReadWrite"
+MS_SIGNIN_SCOPES = MS_SCOPES + " openid email"     # only when signing in, for the address in the id_token; refreshes ask for MS_SCOPES
 NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}")
 
 
@@ -1757,21 +1758,31 @@ def _save_account(label, data):
         save_json(os.path.join(SECRETS, "accounts.json"), a)
 
 
+def _address(found):
+    return found.strip().lower() if isinstance(found, str) and _EMAIL.fullmatch(found.strip()) else None
+
+
 def fetch_email(provider, token):
-    """The address a Google or Microsoft account is, read with the calendar scopes it already has (no profile scope):
-    Google's primary calendar is named by it, and Microsoft's calendars name their owner. -> the address, or None."""
+    """A Google account's address, read with the calendar scopes it already has (its primary calendar is named by it,
+    so no profile scope, and Google's verification stays on the same scopes). -> the address, or None."""
+    if provider != "google":
+        return None
     try:
-        if provider == "google":
-            r = http("GET", "https://www.googleapis.com/calendar/v3/users/me/calendarList/primary", token)
-            found = r.get("id") or r.get("summary")
-        else:
-            r = http("GET", "https://graph.microsoft.com/v1.0/me/calendars?$top=50&$select=owner,isDefaultCalendar", token)
-            cals = r.get("value") or []
-            mine = next((c for c in cals if c.get("isDefaultCalendar")), cals[0] if cals else {})
-            found = (mine.get("owner") or {}).get("address")
+        r = http("GET", "https://www.googleapis.com/calendar/v3/users/me/calendarList/primary", token)
+        return _address(r.get("id") or r.get("summary"))
     except Exception:
         return None
-    return found.strip().lower() if isinstance(found, str) and _EMAIL.fullmatch(found.strip()) else None
+
+
+def id_token_email(id_token):
+    """A Microsoft account's address from the id_token its sign-in returned (openid email): the email claim, else
+    preferred_username. It came straight from Microsoft's token endpoint over https, so it is read, not verified."""
+    try:
+        part = id_token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+    except Exception:
+        return None
+    return _address(claims.get("email")) or _address(claims.get("preferred_username"))
 
 
 def remember_email(label, email):
@@ -1780,17 +1791,26 @@ def remember_email(label, email):
         return
     with file_lock("accounts.lock"):
         a = _accounts()
-        if label in a and a[label].get("email") != email:
-            a[label]["email"] = email
+        if label in a and (a[label].get("email"), a[label].get("email_from")) != (email, "signin"):
+            a[label].update(email=email, email_from="signin")
             save_json(os.path.join(SECRETS, "accounts.json"), a)
 
 
 def backfill_emails(adapters):
-    """Accounts signed in before CalSync kept the address get it on their next sync, with the token the sync used."""
+    """Google accounts signed in before CalSync kept the address get it on their next sync, with the token the sync
+    used. Microsoft's only comes with a sign-in, so those wait for the next one; an address read some other way
+    earlier (a calendar owner's alias) is dropped."""
+    with file_lock("accounts.lock"):
+        a = _accounts()
+        stale = [k for k, v in a.items() if v.get("provider") == "outlook" and v.get("email") and v.get("email_from") != "signin"]
+        for k in stale:
+            a[k].pop("email")
+        if stale:
+            save_json(os.path.join(SECRETS, "accounts.json"), a)
     known = _accounts()
     for ad in adapters.values():
-        if isinstance(ad, (GoogleCalendar, OutlookCalendar)) and ad._token and not (known.get(ad.account) or {"email": 1}).get("email"):
-            remember_email(ad.account, fetch_email("google" if isinstance(ad, GoogleCalendar) else "outlook", ad._token))
+        if isinstance(ad, GoogleCalendar) and ad._token and not (known.get(ad.account) or {"email": 1}).get("email"):
+            remember_email(ad.account, fetch_email("google", ad._token))
             known[ad.account]["email"] = "asked"        # once per account per run
 
 
@@ -1836,7 +1856,7 @@ OAUTH = {
                "scope": GOOGLE_SCOPES, "host": "127.0.0.1", "path": "/oauth/google"},
     "microsoft": {"authorize": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
                   "token": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-                  "scope": MS_SCOPES, "host": "localhost", "path": ""},
+                  "scope": MS_SIGNIN_SCOPES, "host": "localhost", "path": ""},
     # The CalSync Entra app registers exactly "http://localhost": Microsoft lets the port vary for localhost but not the
     # path, so the redirect is http://localhost:PORT and the browser comes back to "/" (the page sends it on by its state).
 }
@@ -1915,7 +1935,7 @@ def oauth_finish(provider, code, verifier, redirect, label=None):
     if provider == "google":
         form["client_secret"] = app["client_secret"]
     else:
-        form["scope"] = MS_SCOPES
+        form["scope"] = MS_SIGNIN_SCOPES
     try:
         r = http("POST", OAUTH[provider]["token"], form=form)
     except RuntimeError as e:
@@ -1927,7 +1947,7 @@ def oauth_finish(provider, code, verifier, redirect, label=None):
     label = label or next_label(provider)
     _save_account(label, {"provider": "google" if provider == "google" else "outlook", "app": "calsync", "refresh_token": r["refresh_token"],
                           **({"tenant": "common"} if provider == "microsoft" else {})})
-    remember_email(label, fetch_email(provider, r.get("access_token")))
+    remember_email(label, fetch_email("google", r.get("access_token")) if provider == "google" else id_token_email(r.get("id_token")))
     return label
 
 
@@ -2029,7 +2049,7 @@ def google_finish(label, code, redirect):
 def microsoft_device_start(tenant="common"):
     c = _client("microsoft")
     return http("POST", f"https://login.microsoftonline.com/{tenant}/oauth2/v2.0/devicecode",
-                form={"client_id": c["client_id"], "scope": MS_SCOPES})
+                form={"client_id": c["client_id"], "scope": MS_SIGNIN_SCOPES})
 
 
 def microsoft_device_poll(label, device_code, tenant="common"):
@@ -2044,7 +2064,7 @@ def microsoft_device_poll(label, device_code, tenant="common"):
             return False
         raise
     _save_account(label, {"provider": "outlook", "tenant": tenant, "refresh_token": t["refresh_token"]})
-    remember_email(label, fetch_email("outlook", t.get("access_token")))
+    remember_email(label, id_token_email(t.get("id_token")))
     return True
 
 
