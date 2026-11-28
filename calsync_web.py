@@ -2218,7 +2218,7 @@ FLASHES = {"saved": "Saved.", "added": "Added. Preview to see what will change."
            "toolate": "Too late to undo that one.", "answered": "Answer sent.", "bad": "That change couldn't be read."}
 
 
-class Server(http.server.ThreadingHTTPServer):
+class Server(engine.ExclusivePort, http.server.ThreadingHTTPServer):
     daemon_threads = True
     MAX_CONNECTIONS = 64    # one person uses this page, so more at once than this is someone leaning on it
 
@@ -2261,7 +2261,13 @@ def serve(host=None, port=None, home=None, block=True):
     BIND, PORT = host or BIND, int(port if port is not None else PORT)
     local_only(BIND)
     engine.ensure_home()
-    server = Server((BIND, PORT), Handler)
+    try:
+        server = Server((BIND, PORT), Handler)
+    except OSError as e:
+        taken = engine.port_in_use(e, PORT, "CALSYNC_PORT", "another CalSync")
+        if taken:
+            raise taken from None
+        raise
     PORT = server.server_address[1]
     stop = threading.Event()
     threading.Thread(target=scheduler, args=(stop,), daemon=True).start()
